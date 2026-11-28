@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
-import com.bnyro.clock.domain.model.FlipAction
 import androidx.annotation.StringRes
 import androidx.compose.material3.FabPosition
 import androidx.compose.runtime.getValue
@@ -16,6 +15,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bnyro.clock.R
 import com.bnyro.clock.domain.model.BackupTimer
+import com.bnyro.clock.domain.model.FlipAction
 import com.bnyro.clock.domain.usecase.ClockBackupUseCase
 import com.bnyro.clock.util.ClockBackupFile
 import com.bnyro.clock.domain.model.PickerStyle
@@ -36,20 +36,11 @@ class SettingsModel : ViewModel() {
         SYSTEM(R.string.system), LIGHT(R.string.light), DARK(R.string.dark), AMOLED(R.string.amoled)
     }
 
-    var flipAction by mutableStateOf(FlipAction.SNOOZE)
-        private set
-
-    fun updateFlipAction(action: FlipAction) {
-        Preferences.edit { putString(Preferences.flipActionKey, action.name) }
-        flipAction = action
-    }
-
     enum class ColorTheme(@StringRes val resId: Int) {
         SYSTEM(R.string.system), CATPPUCCIN(R.string.catppuccin)
     }
 
     var themeMode: Theme by mutableStateOf(Theme.SYSTEM)
-
 
     var defaultTimerSoundUri: String? by mutableStateOf(null)
     var defaultTimerSoundName: String? by mutableStateOf(null)
@@ -88,9 +79,17 @@ class SettingsModel : ViewModel() {
 
     var timerVolumeButtonAction by mutableStateOf(VolumeButtonAction.DISMISS)
 
+    var flipAction by mutableStateOf(FlipAction.SNOOZE)
+        private set
+
     fun updateFabAlignment(alignment: FabAlignment) {
         Preferences.edit { putString("fab_alignment", alignment.name) }
         fabAlignment = alignment
+    }
+
+    fun updateFlipAction(action: FlipAction) {
+        Preferences.edit { putString(Preferences.flipActionKey, action.name) }
+        flipAction = action
     }
 
     enum class AppName(@StringRes val resId: Int) {
@@ -176,12 +175,6 @@ class SettingsModel : ViewModel() {
                 PickerStyle.WHEEL.name
             ) ?: PickerStyle.WHEEL.name
         )
-        flipAction = Preferences.instance.getString(
-            Preferences.flipActionKey,
-            FlipAction.SNOOZE.name
-        )?.let { saved ->
-            runCatching { FlipAction.valueOf(saved.uppercase()) }.getOrNull()
-        } ?: FlipAction.SNOOZE
         defaultAlarmSoundUri = Preferences.instance.getString(Preferences.defaultAlarmSoundUriKey, null)
         defaultAlarmSoundName = Preferences.instance.getString(Preferences.defaultAlarmSoundNameKey, null)
         defaultTimerSoundUri = Preferences.instance.getString(Preferences.defaultTimerSoundUriKey, null)
@@ -226,6 +219,12 @@ class SettingsModel : ViewModel() {
                 Preferences.timerVolumeButtonActionKey,
                 VolumeButtonAction.DISMISS.name
             ) ?: VolumeButtonAction.DISMISS.name
+        )
+        flipAction = FlipAction.valueOf(
+            Preferences.instance.getString(
+                Preferences.flipActionKey,
+                FlipAction.SNOOZE.name
+            ) ?: FlipAction.SNOOZE.name
         )
         appName = AppName.valueOf(
             (Preferences.instance.getString("app_name_key", AppName.DEFAULT.name)

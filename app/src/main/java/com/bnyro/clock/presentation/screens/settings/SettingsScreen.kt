@@ -4,7 +4,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
-import com.bnyro.clock.domain.model.FlipAction
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -61,6 +60,7 @@ import com.bnyro.clock.BuildConfig
 import com.bnyro.clock.R
 import com.bnyro.clock.domain.model.AlarmSortOrder
 import com.bnyro.clock.domain.model.BackupTimer
+import com.bnyro.clock.domain.model.FlipAction
 import com.bnyro.clock.domain.model.PickerStyle
 import com.bnyro.clock.domain.model.TimeZoneSortOrder
 import com.bnyro.clock.domain.model.TimerPickerBehaviour
@@ -422,11 +422,7 @@ fun SettingsScreen(
 
             ButtonGroupPref(
                 title = stringResource(R.string.flip_action),
-                options = listOf(
-                    stringResource(R.string.none),
-                    stringResource(R.string.snooze),
-                    stringResource(R.string.dismiss)
-                ),
+                options = FlipAction.entries.map { stringResource(it.resId) },
                 values = FlipAction.entries,
                 currentValue = settingsModel.flipAction
             ) { action ->

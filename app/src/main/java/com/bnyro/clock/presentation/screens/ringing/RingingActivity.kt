@@ -42,7 +42,7 @@ abstract class RingingActivity : ComponentActivity() {
 
     protected abstract fun snooze()
 
-    /** Whether snoozing is offered at all, which the volume keys fall back from when it is not. */
+    /** Whether snoozing is offered at all, which the volume keys and the flip gesture fall back from when it is not. */
     protected open val snoozeAvailable: Boolean get() = true
 
     /** Whether a close broadcast is about what this screen is currently showing. */
@@ -73,19 +73,19 @@ abstract class RingingActivity : ComponentActivity() {
                 val isDown = z < -gravityThreshold
                 val wasDown = facingDown
                 facingDown = isDown
-                if (isDown && wasDown == false) {
-                    val action = Preferences.instance.getString(
-                        Preferences.flipActionKey,
-                        FlipAction.SNOOZE.name
-                    )?.let { saved ->
-                        runCatching { FlipAction.valueOf(saved.uppercase()) }.getOrNull()
-                    } ?: FlipAction.SNOOZE
+                if (!isDown || wasDown != false) return
 
-                    when (action) {
-                        FlipAction.NONE -> Unit
-                        FlipAction.SNOOZE -> if (snoozeAvailable) snooze() else dismiss()
-                        FlipAction.DISMISS -> dismiss()
-                    }
+                when (
+                    FlipAction.valueOf(
+                        Preferences.instance.getString(
+                            Preferences.flipActionKey,
+                            FlipAction.SNOOZE.name
+                        ) ?: FlipAction.SNOOZE.name
+                    )
+                ) {
+                    FlipAction.DO_NOTHING -> Unit
+                    FlipAction.SNOOZE -> if (snoozeAvailable) snooze() else dismiss()
+                    FlipAction.DISMISS -> dismiss()
                 }
             }
         }
