@@ -1,10 +1,10 @@
-package com.bnyro.clock.domain.model;
+package com.bnyro.clock.domain.model
 
-import androidx.annotation.StringRes;
-import com.bnyro.clock.R;
+import androidx.annotation.StringRes
+import com.bnyro.clock.R
 
 enum class FlipAction(@StringRes val resId: Int) {
-    NONE(R.string.none),
+    DO_NOTHING(R.string.do_nothing),
     SNOOZE(R.string.snooze),
     DISMISS(R.string.dismiss)
 }
