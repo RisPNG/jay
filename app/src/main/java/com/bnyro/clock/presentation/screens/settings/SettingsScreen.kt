@@ -6,7 +6,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -66,6 +65,7 @@ import com.bnyro.clock.BuildConfig
 import com.bnyro.clock.R
 import com.bnyro.clock.domain.model.AlarmSortOrder
 import com.bnyro.clock.domain.model.BackupTimer
+import com.bnyro.clock.domain.model.FlipAction
 import com.bnyro.clock.domain.model.PickerStyle
 import com.bnyro.clock.domain.model.TimeZoneSortOrder
 import com.bnyro.clock.domain.model.TimerPickerBehaviour
@@ -411,6 +411,15 @@ fun SettingsScreen(
                 imageVector = Icons.AutoMirrored.Rounded.VolumeUp
             ) {
                 showAlarmVolumeRampDialog = true
+            }
+
+            ButtonGroupPref(
+                title = stringResource(R.string.flip_action),
+                options = FlipAction.entries.map { stringResource(it.resId) },
+                values = FlipAction.entries,
+                currentValue = settingsModel.flipAction
+            ) { action ->
+                settingsModel.updateFlipAction(action)
             }
 
             HorizontalDivider(

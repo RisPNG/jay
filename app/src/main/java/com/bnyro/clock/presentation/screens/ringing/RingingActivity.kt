@@ -18,6 +18,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.ContextCompat
+import com.bnyro.clock.domain.model.FlipAction
 import com.bnyro.clock.domain.model.VolumeButtonAction
 import com.bnyro.clock.util.Preferences
 
@@ -41,7 +42,7 @@ abstract class RingingActivity : ComponentActivity() {
 
     protected abstract fun snooze()
 
-    /** Whether snoozing is available to the screen and volume keys. */
+    /** Whether snoozing is available to the screen, the volume keys, and the flip gesture. */
     protected open val snoozeAvailable: Boolean get() = true
 
     /** Whether a close broadcast is about what this screen is currently showing. */
@@ -75,7 +76,20 @@ abstract class RingingActivity : ComponentActivity() {
                 val isDown = z < -gravityThreshold
                 val wasDown = facingDown
                 facingDown = isDown
-                if (isDown && wasDown == false) dismiss()
+                if (!isDown || wasDown != false) return
+
+                when (
+                    FlipAction.valueOf(
+                        Preferences.instance.getString(
+                            Preferences.flipActionKey,
+                            FlipAction.SNOOZE.name
+                        ) ?: FlipAction.SNOOZE.name
+                    )
+                ) {
+                    FlipAction.DO_NOTHING -> Unit
+                    FlipAction.SNOOZE -> if (snoozeAvailable) snooze() else dismiss()
+                    FlipAction.DISMISS -> dismiss()
+                }
             }
         }
 

@@ -16,6 +16,7 @@ import androidx.lifecycle.viewModelScope
 import com.bnyro.clock.App
 import com.bnyro.clock.R
 import com.bnyro.clock.domain.model.BackupTimer
+import com.bnyro.clock.domain.model.FlipAction
 import com.bnyro.clock.domain.usecase.ClockBackupUseCase
 import com.bnyro.clock.util.ClockBackupFile
 import com.bnyro.clock.domain.model.PickerStyle
@@ -80,6 +81,9 @@ class SettingsModel : ViewModel() {
 
     var timerVolumeButtonAction by mutableStateOf(VolumeButtonAction.DISMISS)
 
+    var flipAction by mutableStateOf(FlipAction.SNOOZE)
+        private set
+
     fun updateFabAlignment(alignment: FabAlignment) {
         Preferences.edit { putString("fab_alignment", alignment.name) }
         fabAlignment = alignment
@@ -98,6 +102,11 @@ class SettingsModel : ViewModel() {
                 }
             }
         }
+    }
+
+    fun updateFlipAction(action: FlipAction) {
+        Preferences.edit { putString(Preferences.flipActionKey, action.name) }
+        flipAction = action
     }
 
     enum class AppName(@StringRes val resId: Int) {
@@ -227,6 +236,12 @@ class SettingsModel : ViewModel() {
                 Preferences.timerVolumeButtonActionKey,
                 VolumeButtonAction.DISMISS.name
             ) ?: VolumeButtonAction.DISMISS.name
+        )
+        flipAction = FlipAction.valueOf(
+            Preferences.instance.getString(
+                Preferences.flipActionKey,
+                FlipAction.SNOOZE.name
+            ) ?: FlipAction.SNOOZE.name
         )
         appName = AppName.valueOf(
             (Preferences.instance.getString("app_name_key", AppName.DEFAULT.name)
