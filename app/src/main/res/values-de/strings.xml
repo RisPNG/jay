@@ -382,7 +382,7 @@
     <string name="ringing_add_minutes">%1$d Min. dazu</string>
     <string name="none">Ohne</string>
     <string name="default_analog_widget">Vorgabe</string>
-    <string name="system_analog_widget">Sytemvorgabe</string>
+    <string name="system_analog_widget">Systemvorgabe</string>
     <string name="alarm_time_label">%1$s Alarm</string>
     <string name="language">Sprache</string>
     <string name="flip_action">Gerät umdrehen</string>
