@@ -380,7 +380,6 @@
     <string name="ringing_snooze_minutes">%1$d Min. schlummern</string>
     <string name="ringing_add_seconds">%1$d Sek. dazu</string>
     <string name="ringing_add_minutes">%1$d Min. dazu</string>
-    <string name="none">Ohne</string>
     <string name="default_analog_widget">Vorgabe</string>
     <string name="system_analog_widget">Sytemvorgabe</string>
     <string name="alarm_time_label">%1$s Alarm</string>
