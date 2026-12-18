@@ -27,6 +27,7 @@ object Preferences {
     const val timerFullScreenAlertKey = "timerFullScreenAlert"
     const val timerVolumeRampSecondsKey = "timerVolumeRampSeconds"
     const val alarmVolumeRampSecondsKey = "alarmVolumeRampSeconds"
+    const val dontShowPermissionScreenKey = "dontShowPermissionScreen"
 
     const val languageKey = "language"
     const val timerVolumeButtonActionKey = "timerVolumeButtonAction"
