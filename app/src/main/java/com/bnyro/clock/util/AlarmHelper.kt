@@ -381,8 +381,7 @@ object AlarmHelper {
         context: Context,
         oldAlarm: Alarm,
         ringTime: Long,
-        snoozeMinutes: Int,
-        autoSnoozeCount: Int = 0
+        snoozeMinutes: Int
     ): Long {
         val now = System.currentTimeMillis()
         val calendar = Calendar.getInstance()
@@ -398,7 +397,7 @@ object AlarmHelper {
         }
         return snooze(
             context,
-            oldAlarm.copy(autoSnoozeCount = autoSnoozeCount),
+            oldAlarm.copy(autoSnoozeCount = 0),
             calendar.timeInMillis
         )
     }

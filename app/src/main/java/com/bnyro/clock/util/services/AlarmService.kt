@@ -120,13 +120,18 @@ class AlarmService : Service() {
         ) ?: System.currentTimeMillis()
         val timeoutMillis = alarm.timeoutMinutes * 60_000L
         val now = System.currentTimeMillis()
-        if (alarm.missedRestartEnabled && now >= triggerTime + timeoutMillis) {
-            val cycleMillis = timeoutMillis + alarm.missedRestartMinutes * 60_000L
-            triggerTime += (now - triggerTime) / cycleMillis * cycleMillis
-            if (now >= triggerTime + timeoutMillis) {
+        if (alarm.autoSnoozeEnabled && now >= triggerTime + timeoutMillis) {
+            val cycleMillis = timeoutMillis + alarm.autoSnoozeMinutes * 60_000L
+            val skippedCycles = ((now - triggerTime) / cycleMillis).toInt()
+            triggerTime += skippedCycles * cycleMillis
+            if (alarm.autoSnoozeLimit > 0) {
+                alarm.autoSnoozeCount = (alarm.autoSnoozeCount + skippedCycles).coerceAtMost(alarm.autoSnoozeLimit)
+                runBlocking { alarmRepository.updateAlarm(alarm) }
+            }
+            if (now >= triggerTime + timeoutMillis && alarm.shouldAutoSnooze) {
                 AlarmHelper.snooze(
                     this,
-                    alarm,
+                    alarm.copy(autoSnoozeCount = alarm.autoSnoozeCount + 1),
                     snoozedUntil = triggerTime + cycleMillis
                 )
                 if (!isPlaying || currentAlarm?.id == alarm.id) stopSelf()
@@ -149,20 +154,11 @@ class AlarmService : Service() {
         timeoutHandler.postDelayed({
             // the alarm may have been edited or deleted while it was ringing
             val latestAlarm = runBlocking { alarmRepository.getAlarmById(alarm.id) }
-            if (latestAlarm?.missedRestartEnabled == true) {
+            if (latestAlarm?.shouldAutoSnooze == true) {
                 AlarmHelper.snooze(
                     this,
-                    latestAlarm,
-                    snoozedUntil = deadlineAt + latestAlarm.missedRestartMinutes * 60_000L
-                )
-            } else if (latestAlarm?.shouldAutoSnooze == true) {
-                AlarmHelper.snooze(
-                    this,
-                    latestAlarm,
-                    // count from now, not from when the alarm started ringing
-                    System.currentTimeMillis(),
-                    latestAlarm.snoozeMinutes,
-                    latestAlarm.autoSnoozeCount + 1
+                    latestAlarm.copy(autoSnoozeCount = latestAlarm.autoSnoozeCount + 1),
+                    snoozedUntil = deadlineAt + latestAlarm.autoSnoozeMinutes * 60_000L
                 )
             } else {
                 showMissedNotification(alarm, alarm.timeoutMinutes)

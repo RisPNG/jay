@@ -107,9 +107,6 @@
     <string name="delete">Delete</string>
     <string name="timeout_after">Timeout after</string>
     <string name="select_alarm_timeout">Select alarm timeout</string>
-    <string name="missed_restart">Missed restart</string>
-    <string name="select_missed_restart_time">Select missed restart delay</string>
-    <string name="missed_restart_info">After an alarm alert times out, wait this long before ringing again. Restarts continue until you dismiss the alarm.</string>
     <string name="select_timer_timeout">Select timer timeout</string>
     <string name="volume_ramp">Gradually increase volume</string>
     <string name="select_volume_ramp">Select volume ramp</string>
@@ -401,7 +398,12 @@
     <string name="upcoming_alarm_info">Choose how long before an alarm starts showing its upcoming notification.</string>
     <string name="alarm_time_label">%1$s alarm</string>
     <string name="language">language</string>
-    <string name="auto_snooze">Snooze if missed</string>
+    <string name="auto_snooze">Missed snooze</string>
+    <string name="auto_snooze_info">When an alarm times out unanswered, it rings again after this long. It keeps doing so until you dismiss it or it reaches the missed snooze limit.</string>
+    <string name="select_auto_snooze_time">Select missed snooze delay</string>
+    <string name="auto_snooze_limit_title">Missed snooze limit</string>
+    <string name="auto_snooze_unlimited">Until dismissed</string>
+    <string name="auto_snooze_limit_unit">times</string>
     <plurals name="auto_snooze_limit">
         <item quantity="one">Up to %d time</item>
         <item quantity="other">Up to %d times</item>

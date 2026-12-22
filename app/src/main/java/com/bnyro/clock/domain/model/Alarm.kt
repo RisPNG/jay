@@ -37,8 +37,6 @@ data class Alarm(
     @ColumnInfo(defaultValue = "10") var snoozeMinutes: Int = 10,
     @ColumnInfo(defaultValue = "NULL") var snoozedUntil: Long? = null,
     @ColumnInfo(defaultValue = "5") var timeoutMinutes: Int = 5,
-    @ColumnInfo(defaultValue = "0") var missedRestartEnabled: Boolean = false,
-    @ColumnInfo(defaultValue = "10") var missedRestartMinutes: Int = 10,
     @ColumnInfo(defaultValue = "1") var soundEnabled: Boolean = true,
     @ColumnInfo(defaultValue = "0,1000,1000,1000,1000") var vibrationPattern: List<Int> = listOf(0, 1000, 1000, 1000, 1000),
     @ColumnInfo(defaultValue = "Default") var vibrationPatternName: String = "Default",
@@ -54,6 +52,8 @@ data class Alarm(
     @ColumnInfo(defaultValue = "0") var advanced: Boolean = false,
     @ColumnInfo(defaultValue = "0") var autoSnoozeEnabled: Boolean = false,
     @ColumnInfo(defaultValue = "0") var autoSnoozeCount: Int = 0,
+    @ColumnInfo(defaultValue = "10") var autoSnoozeMinutes: Int = 10,
+    @ColumnInfo(defaultValue = "3") var autoSnoozeLimit: Int = 3,
 ) {
     @Ignore
     @kotlinx.serialization.Transient
@@ -67,15 +67,8 @@ data class Alarm(
     @kotlinx.serialization.Transient
     val isRepeatEveryday: Boolean = days.size == 7
 
-
-
-
     val shouldAutoSnooze: Boolean
-        get() = snoozeEnabled && autoSnoozeEnabled && autoSnoozeCount < MAX_AUTO_SNOOZES
-
-    companion object {
-        const val MAX_AUTO_SNOOZES = 3
-    }
+        get() = autoSnoozeEnabled && (autoSnoozeLimit == 0 || autoSnoozeCount < autoSnoozeLimit)
 
     @Ignore
     @kotlinx.serialization.Transient
