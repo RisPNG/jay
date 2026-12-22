@@ -122,7 +122,7 @@ From there, the updated `main` is merged into `main-canary`, followed by every a
 
 For a contribution with several prerequisites, verify its diff against their combined tree. Once the prerequisites reach `main`, update the contribution from `main` and check the upstream PR diff again.
 
-The alarm recurrence, snooze limit, and timeout contributions each add a different Room migration from the same upstream schema version. Allocate the next migration on the accepted upstream base as each PR is prepared. `alarm-snooze-duration-default` owns the fifteen-minute default for new alarms. `alarm-snooze-limit` owns the cap on the number of snoozes.
+The alarm recurrence, snooze limit, timeout, and automatic snooze persistence contributions each add a different Room migration from the same upstream schema version. Allocate the next migration on the accepted upstream base as each PR is prepared. `alarm-snooze-duration-default` owns the fifteen-minute default for new alarms. `alarm-snooze-limit` owns the cap on the number of snoozes.
 
 ### Tidying up finished branches
 
