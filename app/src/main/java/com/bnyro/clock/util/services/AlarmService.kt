@@ -139,11 +139,20 @@ class AlarmService : Service() {
         var triggerTime = intent.getLongExtra(AlarmHelper.EXTRA_TRIGGER_TIME, System.currentTimeMillis())
         val timeoutMillis = alarm.timeoutMinutes * 60_000L
         val now = System.currentTimeMillis()
-        if (alarm.missedRestartEnabled && now >= triggerTime + timeoutMillis) {
-            val cycleMillis = timeoutMillis + alarm.missedRestartMinutes * 60_000L
-            triggerTime += (now - triggerTime) / cycleMillis * cycleMillis
-            if (now >= triggerTime + timeoutMillis) {
-                AlarmHelper.snooze(this, alarm, snoozedUntil = triggerTime + cycleMillis)
+        if (alarm.autoSnoozeEnabled && now >= triggerTime + timeoutMillis) {
+            val cycleMillis = timeoutMillis + alarm.autoSnoozeMinutes * 60_000L
+            val skippedCycles = ((now - triggerTime) / cycleMillis).toInt()
+            triggerTime += skippedCycles * cycleMillis
+            if (alarm.autoSnoozeLimit > 0) {
+                alarm.autoSnoozeCount = (alarm.autoSnoozeCount + skippedCycles).coerceAtMost(alarm.autoSnoozeLimit)
+                runBlocking { (application as App).container.alarmRepository.updateAlarm(alarm) }
+            }
+            if (now >= triggerTime + timeoutMillis && alarm.shouldAutoSnooze) {
+                AlarmHelper.snooze(
+                    this,
+                    alarm.copy(autoSnoozeCount = alarm.autoSnoozeCount + 1),
+                    snoozedUntil = triggerTime + cycleMillis
+                )
                 ringingAlarms[id]?.let { endRinging(it, keepService = true) }
                 if (ringingAlarms.isEmpty()) {
                     stopSelf()
@@ -178,20 +187,11 @@ class AlarmService : Service() {
         val latestAlarm = runBlocking {
             (application as App).container.alarmRepository.getAlarmById(alarm.id)
         }
-        if (latestAlarm?.missedRestartEnabled == true) {
+        if (latestAlarm?.shouldAutoSnooze == true) {
             AlarmHelper.snooze(
                 this,
-                latestAlarm,
-                snoozedUntil = deadlineAt + latestAlarm.missedRestartMinutes * 60_000L
-            )
-        } else if (latestAlarm?.shouldAutoSnooze == true) {
-            AlarmHelper.snooze(
-                this,
-                latestAlarm,
-                // count from now, not from when the alarm started ringing
-                System.currentTimeMillis(),
-                latestAlarm.snoozeMinutes,
-                latestAlarm.autoSnoozeCount + 1
+                latestAlarm.copy(autoSnoozeCount = latestAlarm.autoSnoozeCount + 1),
+                snoozedUntil = deadlineAt + latestAlarm.autoSnoozeMinutes * 60_000L
             )
         } else if (Permission.NotificationPermission.hasPermission(this)) {
             val formattedRingTime = TimeHelper.formatTime(

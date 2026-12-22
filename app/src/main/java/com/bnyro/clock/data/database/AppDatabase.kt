@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import androidx.room.AutoMigration
 import androidx.room.Database
+import androidx.room.RenameColumn
 import androidx.room.DeleteColumn
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -37,7 +38,7 @@ import com.bnyro.clock.util.Preferences
         AutoMigration(from = 14, to = 15),
         AutoMigration(from = 18, to = 19),
         AutoMigration(from = 19, to = 20),
-        AutoMigration(from = 20, to = 21)
+        AutoMigration(from = 20, to = 21, spec = AppDatabase.CombineMissedSnooze::class)
     ]
 )
 @TypeConverters(Converters::class)
@@ -50,6 +51,15 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun timeZonesDao(): TimeZonesDao
     abstract fun alarmsDao(): AlarmsDao
+
+    @RenameColumn(tableName = "alarms", fromColumnName = "missedRestartEnabled", toColumnName = "autoSnoozeEnabled")
+    @RenameColumn(tableName = "alarms", fromColumnName = "missedRestartMinutes", toColumnName = "autoSnoozeMinutes")
+    class CombineMissedSnooze : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            // missed restarts repeated until dismissed
+            db.execSQL("UPDATE alarms SET autoSnoozeLimit = 0 WHERE autoSnoozeEnabled = 1")
+        }
+    }
 
     companion object {
         @Volatile

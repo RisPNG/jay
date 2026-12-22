@@ -75,7 +75,8 @@ fun AlarmPicker(
     var showRingtoneDialog by remember { mutableStateOf(false) }
     var showSnoozeDialog by remember { mutableStateOf(false) }
     var showSnoozeLimitDialog by remember { mutableStateOf(false) }
-    var showMissedRestartDialog by remember { mutableStateOf(false) }
+    var showAutoSnoozeDialog by remember { mutableStateOf(false) }
+    var showAutoSnoozeLimitDialog by remember { mutableStateOf(false) }
     var showTimeoutDialog by remember { mutableStateOf(false) }
     var showVibrationDialog by remember { mutableStateOf(false) }
     var wannadeletequestion by remember { mutableStateOf(false) }
@@ -125,10 +126,11 @@ fun AlarmPicker(
     var snoozeLimitEnabled by remember { mutableStateOf(currentAlarm.snoozeLimit > 0) }
     var snoozeLimit by remember { mutableIntStateOf(currentAlarm.snoozeLimit.coerceAtLeast(1)) }
     var timeoutMinutes by remember { mutableIntStateOf(currentAlarm.timeoutMinutes) }
-    var missedRestartEnabled by remember { mutableStateOf(currentAlarm.missedRestartEnabled) }
-    var missedRestartMinutes by remember { mutableIntStateOf(currentAlarm.missedRestartMinutes) }
     var soundEnabled by remember { mutableStateOf(currentAlarm.soundEnabled) }
     var autoSnoozeEnabled by remember { mutableStateOf(currentAlarm.autoSnoozeEnabled) }
+    var autoSnoozeMinutes by remember { mutableIntStateOf(currentAlarm.autoSnoozeMinutes) }
+    var autoSnoozeLimitEnabled by remember { mutableStateOf(currentAlarm.autoSnoozeLimit > 0) }
+    var autoSnoozeLimit by remember { mutableIntStateOf(currentAlarm.autoSnoozeLimit.coerceAtLeast(1)) }
 
     val initialTime = remember { TimeHelper.millisToTime(currentAlarm.time) }
     var hours by remember { mutableIntStateOf(initialTime.hours) }
@@ -349,39 +351,30 @@ fun AlarmPicker(
                     onChecked = { snoozeLimitEnabled = it }
                 )
                 SwitchWithDivider(
-                    title = stringResource(R.string.missed_restart),
+                    title = stringResource(R.string.auto_snooze),
                     description = pluralStringResource(
                         R.plurals.duration_minutes,
-                        missedRestartMinutes,
-                        missedRestartMinutes
+                        autoSnoozeMinutes,
+                        autoSnoozeMinutes
                     ),
-                    info = stringResource(R.string.missed_restart_info),
-                    isChecked = missedRestartEnabled,
+                    info = stringResource(R.string.auto_snooze_info),
+                    isChecked = autoSnoozeEnabled,
                     icon = Icons.Rounded.Replay,
-                    onClick = { showMissedRestartDialog = true },
-                    onChecked = {
-                        missedRestartEnabled = it
-                        if (it) autoSnoozeEnabled = false
-                    }
+                    onClick = { showAutoSnoozeDialog = true },
+                    onChecked = { autoSnoozeEnabled = it }
                 )
-                if (snoozeEnabled) {
+                if (autoSnoozeEnabled) {
                     SwitchWithDivider(
-                        title = stringResource(R.string.auto_snooze),
-                        description = pluralStringResource(
-                            id = R.plurals.auto_snooze_limit,
-                            count = Alarm.MAX_AUTO_SNOOZES,
-                            Alarm.MAX_AUTO_SNOOZES
-                        ),
-                        isChecked = autoSnoozeEnabled,
-                        icon = Icons.Rounded.Snooze,
-                        onClick = {
-                            autoSnoozeEnabled = !autoSnoozeEnabled
-                            if (autoSnoozeEnabled) missedRestartEnabled = false
+                        title = stringResource(R.string.auto_snooze_limit_title),
+                        description = if (autoSnoozeLimitEnabled) {
+                            pluralStringResource(R.plurals.auto_snooze_limit, autoSnoozeLimit, autoSnoozeLimit)
+                        } else {
+                            stringResource(R.string.auto_snooze_unlimited)
                         },
-                        onChecked = {
-                            autoSnoozeEnabled = it
-                            if (it) missedRestartEnabled = false
-                        }
+                        isChecked = autoSnoozeLimitEnabled,
+                        icon = Icons.Rounded.Replay,
+                        onClick = { showAutoSnoozeLimitDialog = true },
+                        onChecked = { autoSnoozeLimitEnabled = it }
                     )
                 }
             }
@@ -423,10 +416,10 @@ fun AlarmPicker(
                         snoozeMinutes = snoozeMinutes,
                         snoozeLimit = if (snoozeLimitEnabled) snoozeLimit else 0,
                         timeoutMinutes = timeoutMinutes,
-                        missedRestartEnabled = missedRestartEnabled,
-                        missedRestartMinutes = missedRestartMinutes,
                         soundEnabled = soundEnabled,
                         autoSnoozeEnabled = autoSnoozeEnabled,
+                        autoSnoozeMinutes = autoSnoozeMinutes,
+                        autoSnoozeLimit = if (autoSnoozeLimitEnabled) autoSnoozeLimit else 0,
                         vibrationPattern = vibrationPattern,
                         vibrationPatternName = vibrationPatternName,
                         startDate = startDate,
@@ -484,18 +477,34 @@ fun AlarmPicker(
             }
         )
     }
-    if (showMissedRestartDialog) {
+    if (showAutoSnoozeDialog) {
         ScrollPickerDialog(
-            onDismissRequest = { showMissedRestartDialog = false },
-            title = stringResource(R.string.select_missed_restart_time),
+            onDismissRequest = { showAutoSnoozeDialog = false },
+            title = stringResource(R.string.select_auto_snooze_time),
             unit = stringResource(R.string.minutes),
-            value = missedRestartMinutes,
+            value = autoSnoozeMinutes,
             maxValue = 120,
             offset = 1,
             label = { it.toString() },
             onValueSet = {
-                missedRestartMinutes = it
-                showMissedRestartDialog = false
+                autoSnoozeMinutes = it
+                showAutoSnoozeDialog = false
+            }
+        )
+    }
+    if (showAutoSnoozeLimitDialog) {
+        ScrollPickerDialog(
+            onDismissRequest = { showAutoSnoozeLimitDialog = false },
+            title = stringResource(R.string.auto_snooze_limit_title),
+            unit = stringResource(R.string.auto_snooze_limit_unit),
+            value = autoSnoozeLimit,
+            maxValue = 100,
+            offset = 1,
+            label = { it.toString() },
+            onValueSet = {
+                autoSnoozeLimit = it
+                autoSnoozeLimitEnabled = true
+                showAutoSnoozeLimitDialog = false
             }
         )
     }
