@@ -377,7 +377,13 @@ object AlarmHelper {
     }
 
     @RequiresApi(Build.VERSION_CODES.M)
-    fun snooze(context: Context, oldAlarm: Alarm, ringTime: Long, snoozeMinutes: Int): Long? {
+    fun snooze(
+        context: Context,
+        oldAlarm: Alarm,
+        ringTime: Long,
+        snoozeMinutes: Int,
+        autoSnoozeCount: Int = 0
+    ): Long? {
         val repository = (context.applicationContext as App).container.alarmRepository
         val alarm = runBlocking { repository.getAlarmById(oldAlarm.id) } ?: return null
         if (!alarm.canSnooze) return null
@@ -395,6 +401,7 @@ object AlarmHelper {
         }
         alarm.snoozedUntil = calendar.timeInMillis
         alarm.snoozeCount += 1
+        alarm.autoSnoozeCount = autoSnoozeCount
         runBlocking {
             repository.updateAlarm(alarm)
         }
