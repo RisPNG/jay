@@ -362,7 +362,7 @@ class RingingOverlapTest {
     @Test
     fun aSuppressedAlarmStillSchedulesItsMissedRestart() = runBlocking {
         val quiet = Alarm(time = 0L, soundEnabled = false, vibrate = false, timeoutMinutes = 1,
-            missedRestartEnabled = true, missedRestartMinutes = 10)
+            autoSnoozeEnabled = true, autoSnoozeLimit = 0, autoSnoozeMinutes = 10)
         quiet.id = app.container.alarmRepository.addAlarm(quiet)
         val important = Alarm(time = 0L, soundEnabled = false, vibrate = true, timeoutMinutes = 5)
         important.id = app.container.alarmRepository.addAlarm(important)

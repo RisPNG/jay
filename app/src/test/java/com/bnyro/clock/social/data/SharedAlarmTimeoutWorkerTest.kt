@@ -56,7 +56,7 @@ class SharedAlarmTimeoutWorkerTest {
         social = SocialDatabase.getDatabase(context)
         withContext(Dispatchers.IO) { social.clearAllTables() }
         localId = context.container.alarmRepository.addAlarm(Alarm(
-            time = 0L, enabled = false, endOccurrences = 1, missedRestartEnabled = true
+            time = 0L, enabled = false, endOccurrences = 1, autoSnoozeEnabled = true, autoSnoozeLimit = 0
         ))
         deadline = System.currentTimeMillis() - 1_000L
         previousSnoozedAt = deadline - 15 * 60_000L

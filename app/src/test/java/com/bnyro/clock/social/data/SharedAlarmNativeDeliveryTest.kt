@@ -296,7 +296,8 @@ class SharedAlarmNativeDeliveryTest {
 
     @Test
     fun anOldQueuedServiceDeliveryCannotBorrowTheNewCalendarOccurrence() {
-        alarm.missedRestartEnabled = true
+        alarm.autoSnoozeEnabled = true
+        alarm.autoSnoozeLimit = 0
         runBlocking { context.container.alarmRepository.updateAlarm(alarm) }
         Preferences.edit {
             putString("${SocialPreferences.alarmOccurrencePrefix}${alarm.id}", today.toString())

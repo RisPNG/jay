@@ -78,7 +78,7 @@ class SharedAlarmRestartPhaseTest {
         alarms = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         context.container = AppContainer(context, alarms)
         alarmRepository = AlarmRepository(alarms.alarmsDao())
-        localId = alarmRepository.addAlarm(Alarm(time = 0L, enabled = false, endOccurrences = 1, missedRestartEnabled = true, soundEnabled = false, vibrate = false))
+        localId = alarmRepository.addAlarm(Alarm(time = 0L, enabled = false, endOccurrences = 1, autoSnoozeEnabled = true, autoSnoozeLimit = 0, soundEnabled = false, vibrate = false))
         occurrenceId = (System.currentTimeMillis() - 60_000L).toString()
         WorkManager.getInstance(context).cancelUniqueWork("jay_ignored_alarm_$localId").result.get()
         Preferences.edit {

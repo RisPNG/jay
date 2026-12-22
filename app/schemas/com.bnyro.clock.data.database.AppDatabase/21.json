@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 21,
-    "identityHash": "1f3dd6ecab950f086da82769742f70a0",
+    "identityHash": "bbcc899488c2f7811efc1b0c8e628b3b",
     "entities": [
       {
         "tableName": "timeZones",
@@ -42,7 +42,7 @@
       },
       {
         "tableName": "alarms",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `time` INTEGER NOT NULL, `label` TEXT, `labelColor` INTEGER NOT NULL DEFAULT 0, `enabled` INTEGER NOT NULL, `days` TEXT NOT NULL, `vibrate` INTEGER NOT NULL, `soundName` TEXT, `soundUri` TEXT, `snoozeEnabled` INTEGER NOT NULL DEFAULT 1, `snoozeMinutes` INTEGER NOT NULL DEFAULT 10, `snoozeLimit` INTEGER NOT NULL DEFAULT 0, `snoozeCount` INTEGER NOT NULL DEFAULT 0, `snoozedUntil` INTEGER DEFAULT NULL, `timeoutMinutes` INTEGER NOT NULL DEFAULT 5, `missedRestartEnabled` INTEGER NOT NULL DEFAULT 0, `missedRestartMinutes` INTEGER NOT NULL DEFAULT 10, `soundEnabled` INTEGER NOT NULL DEFAULT 1, `vibrationPattern` TEXT NOT NULL DEFAULT '0,1000,1000,1000,1000', `vibrationPatternName` TEXT NOT NULL DEFAULT 'Default', `dismissedAt` INTEGER DEFAULT NULL, `startDate` INTEGER NOT NULL DEFAULT 0, `startWithLaterOffset` INTEGER NOT NULL DEFAULT 0, `repeatInterval` INTEGER NOT NULL DEFAULT 1, `repeatUnit` TEXT NOT NULL DEFAULT 'WEEK', `repeatAnchor` TEXT NOT NULL DEFAULT 'DAY_OF_MONTH', `repeatDuration` INTEGER DEFAULT NULL, `repeatDurationUnit` TEXT NOT NULL DEFAULT 'DAY', `endDate` INTEGER DEFAULT NULL, `endOccurrences` INTEGER DEFAULT NULL, `advanced` INTEGER NOT NULL DEFAULT 0, `autoSnoozeEnabled` INTEGER NOT NULL DEFAULT 0, `autoSnoozeCount` INTEGER NOT NULL DEFAULT 0)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `time` INTEGER NOT NULL, `label` TEXT, `labelColor` INTEGER NOT NULL DEFAULT 0, `enabled` INTEGER NOT NULL, `days` TEXT NOT NULL, `vibrate` INTEGER NOT NULL, `soundName` TEXT, `soundUri` TEXT, `snoozeEnabled` INTEGER NOT NULL DEFAULT 1, `snoozeMinutes` INTEGER NOT NULL DEFAULT 10, `snoozeLimit` INTEGER NOT NULL DEFAULT 0, `snoozeCount` INTEGER NOT NULL DEFAULT 0, `snoozedUntil` INTEGER DEFAULT NULL, `timeoutMinutes` INTEGER NOT NULL DEFAULT 5, `soundEnabled` INTEGER NOT NULL DEFAULT 1, `vibrationPattern` TEXT NOT NULL DEFAULT '0,1000,1000,1000,1000', `vibrationPatternName` TEXT NOT NULL DEFAULT 'Default', `dismissedAt` INTEGER DEFAULT NULL, `startDate` INTEGER NOT NULL DEFAULT 0, `startWithLaterOffset` INTEGER NOT NULL DEFAULT 0, `repeatInterval` INTEGER NOT NULL DEFAULT 1, `repeatUnit` TEXT NOT NULL DEFAULT 'WEEK', `repeatAnchor` TEXT NOT NULL DEFAULT 'DAY_OF_MONTH', `repeatDuration` INTEGER DEFAULT NULL, `repeatDurationUnit` TEXT NOT NULL DEFAULT 'DAY', `endDate` INTEGER DEFAULT NULL, `endOccurrences` INTEGER DEFAULT NULL, `advanced` INTEGER NOT NULL DEFAULT 0, `autoSnoozeEnabled` INTEGER NOT NULL DEFAULT 0, `autoSnoozeCount` INTEGER NOT NULL DEFAULT 0, `autoSnoozeMinutes` INTEGER NOT NULL DEFAULT 10, `autoSnoozeLimit` INTEGER NOT NULL DEFAULT 3)",
         "fields": [
           {
             "fieldPath": "id",
@@ -136,20 +136,6 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "5"
-          },
-          {
-            "fieldPath": "missedRestartEnabled",
-            "columnName": "missedRestartEnabled",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "missedRestartMinutes",
-            "columnName": "missedRestartMinutes",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "10"
           },
           {
             "fieldPath": "soundEnabled",
@@ -258,6 +244,20 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
+          },
+          {
+            "fieldPath": "autoSnoozeMinutes",
+            "columnName": "autoSnoozeMinutes",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "10"
+          },
+          {
+            "fieldPath": "autoSnoozeLimit",
+            "columnName": "autoSnoozeLimit",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "3"
           }
         ],
         "primaryKey": {
@@ -270,7 +270,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1f3dd6ecab950f086da82769742f70a0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bbcc899488c2f7811efc1b0c8e628b3b')"
     ]
   }
 }

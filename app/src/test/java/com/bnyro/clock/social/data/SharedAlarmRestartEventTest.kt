@@ -70,7 +70,7 @@ class SharedAlarmRestartEventTest {
         Preferences.init(context.createDeviceProtectedStorageContext())
         Preferences.instance.edit().clear().commit()
         shadowOf(context.getSystemService(UserManager::class.java)).setUserUnlocked(false)
-        val alarm = Alarm(id = 8L, time = 0L, missedRestartEnabled = true)
+        val alarm = Alarm(id = 8L, time = 0L, autoSnoozeEnabled = true, autoSnoozeLimit = 0)
         val deadline = System.currentTimeMillis() + 5 * 60_000L
         val nextRing = deadline + 10 * 60_000L
         Preferences.edit { putString("${SocialPreferences.alarmOccurrencePrefix}${alarm.id}", "original-occurrence") }

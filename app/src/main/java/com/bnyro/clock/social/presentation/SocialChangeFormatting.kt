@@ -233,7 +233,7 @@ fun SocialChange.logDetails(context: Context): String? {
                     add(context.getString(R.string.timeout_after))
                 }
                 if (details?.get("previous_missed_restart_enabled") != details?.get("missed_restart_enabled")) {
-                    add(context.getString(R.string.missed_restart))
+                    add(context.getString(R.string.auto_snooze))
                 }
                 if (details?.get("previous_missed_restart_minutes") != details?.get("missed_restart_minutes")) {
                     add(context.getString(R.string.alarm_log_restart_delay))

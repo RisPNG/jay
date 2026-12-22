@@ -15,6 +15,10 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonArray
 import java.time.LocalDate
 
 object ClockBackupFile {
@@ -31,7 +35,20 @@ object ClockBackupFile {
             json.parseToJsonElement(it.readText()).jsonObject
         }
         val backup = if ("version" in root) {
-            json.decodeFromJsonElement<ClockBackup>(root)
+            val alarms = root["alarms"]?.jsonArray?.map { element ->
+                val alarm = element.jsonObject
+                val enabled = alarm["missedRestartEnabled"]?.jsonPrimitive?.boolean ?: return@map alarm
+                JsonObject(
+                    alarm + listOfNotNull(
+                        alarm["missedRestartMinutes"]?.let { "autoSnoozeMinutes" to it },
+                        if (enabled) "autoSnoozeEnabled" to JsonPrimitive(true) else null,
+                        if (enabled) "autoSnoozeLimit" to JsonPrimitive(0) else null
+                    )
+                )
+            }
+            json.decodeFromJsonElement<ClockBackup>(
+                if (alarms == null) root else JsonObject(root + ("alarms" to JsonArray(alarms)))
+            )
         } else {
             json.decodeFromJsonElement<FossifyBackup>(root).toClockBackup()
         }

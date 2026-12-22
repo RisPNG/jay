@@ -97,14 +97,14 @@ class LegacyGroupTimingTest {
             putInt(SocialPreferences.legacyTimerTimeoutMinutesKey, 17)
         }
         Preferences.init(context)
-        val personal = Alarm(time = 0L, enabled = false, timeoutMinutes = 4, missedRestartEnabled = true)
+        val personal = Alarm(time = 0L, enabled = false, timeoutMinutes = 4, autoSnoozeEnabled = true, autoSnoozeLimit = 0)
         personal.id = alarmRepository.addAlarm(personal)
 
         repository.refreshSharedState()
 
         val shared = requireNotNull(alarmRepository.getAlarmById(requireNotNull(social.socialDao().getAlarmLinkByRemoteId("alarm")).localAlarmId))
         assertEquals(23, shared.timeoutMinutes)
-        assertFalse(shared.missedRestartEnabled)
+        assertFalse(shared.autoSnoozeEnabled)
         assertFalse(Preferences.instance.getBoolean("${SocialPreferences.alarmAdvancedTimingPrefix}${shared.id}", true))
         val timer = requireNotNull(shadowOf(context).nextStartedService)
         assertEquals(TimerService.SYNC_SHARED_TIMER_ACTION, timer.action)
@@ -114,7 +114,7 @@ class LegacyGroupTimingTest {
         assertEquals(0, timer.getIntExtra(TimerService.SHARED_TIMER_REPEAT_COUNT_EXTRA_KEY, -1))
         assertEquals(0, timer.getIntExtra(TimerService.SHARED_TIMER_REPEAT_INDEX_EXTRA_KEY, -1))
         assertEquals(4, alarmRepository.getAlarmById(personal.id)?.timeoutMinutes)
-        assertTrue(requireNotNull(alarmRepository.getAlarmById(personal.id)).missedRestartEnabled)
+        assertTrue(requireNotNull(alarmRepository.getAlarmById(personal.id)).autoSnoozeEnabled)
     }
 
     @Test
@@ -140,13 +140,13 @@ class LegacyGroupTimingTest {
         repository.refreshSharedState()
 
         assertEquals(3, alarmRepository.getAlarmById(localId)?.timeoutMinutes)
-        assertTrue(requireNotNull(alarmRepository.getAlarmById(localId)).missedRestartEnabled)
+        assertTrue(requireNotNull(alarmRepository.getAlarmById(localId)).autoSnoozeEnabled)
         assertEquals(snoozedUntil, alarmRepository.getAlarmById(localId)?.snoozedUntil)
         assertEquals(occurrenceId, Preferences.instance.getString("${SocialPreferences.alarmOccurrencePrefix}$localId", null))
         Preferences.edit { putString(SocialPreferences.capabilitiesKey, Json.encodeToString(DeviceCapabilities())) }
         repository.refreshSharedState()
         assertEquals(10, alarmRepository.getAlarmById(localId)?.timeoutMinutes)
-        assertFalse(requireNotNull(alarmRepository.getAlarmById(localId)).missedRestartEnabled)
+        assertFalse(requireNotNull(alarmRepository.getAlarmById(localId)).autoSnoozeEnabled)
         assertEquals(snoozedUntil, alarmRepository.getAlarmById(localId)?.snoozedUntil)
         assertEquals(occurrenceId, Preferences.instance.getString("${SocialPreferences.alarmOccurrencePrefix}$localId", null))
     }
@@ -155,7 +155,7 @@ class LegacyGroupTimingTest {
     fun compatibilitySavesUseTheOriginalAlarmAndTimerRequestFields() = runBlocking {
         repository.refreshSharedState()
         repository.startSharedTimer("group", "New timer", TimerSettings(seconds = 60, timeoutMinutes = 3, repeatEnabled = true, repeatCount = 4))
-        repository.createSharedAlarm("group", Alarm(time = 0L, enabled = false, timeoutMinutes = 3, missedRestartEnabled = true))
+        repository.createSharedAlarm("group", Alarm(time = 0L, enabled = false, timeoutMinutes = 3, autoSnoozeEnabled = true, autoSnoozeLimit = 0))
         val operations = social.socialDao().getPendingOperations()
         val timer = Json.parseToJsonElement(requireNotNull(operations.single { it.kind == "timer" && it.method == "POST" }.payload)).jsonObject
         assertTrue(setOf("run_id", "timeout_minutes", "repeat_enabled", "repeat_count", "repeat_index").none { it in timer })
@@ -211,10 +211,10 @@ class LegacyGroupTimingTest {
             assertEquals(1, timer.getIntExtra(TimerService.SHARED_TIMER_REPEAT_INDEX_EXTRA_KEY, -1))
             val localId = requireNotNull(social.socialDao().getAlarmLinkByRemoteId("alarm")).localAlarmId
             assertEquals(3, alarmRepository.getAlarmById(localId)?.timeoutMinutes)
-            assertTrue(requireNotNull(alarmRepository.getAlarmById(localId)).missedRestartEnabled)
+            assertTrue(requireNotNull(alarmRepository.getAlarmById(localId)).autoSnoozeEnabled)
 
             repository.startSharedTimer("group", "New timer", TimerSettings(seconds = 60, timeoutMinutes = 9, repeatEnabled = true, repeatCount = 6))
-            repository.createSharedAlarm("group", Alarm(time = 0L, enabled = false, timeoutMinutes = 11, missedRestartEnabled = true, missedRestartMinutes = 13))
+            repository.createSharedAlarm("group", Alarm(time = 0L, enabled = false, timeoutMinutes = 11, autoSnoozeEnabled = true, autoSnoozeLimit = 0, autoSnoozeMinutes = 13))
 
             val operations = social.socialDao().getPendingOperations()
             val timerPayload = Json.parseToJsonElement(requireNotNull(operations.single { it.kind == "timer" && it.method == "POST" }.payload)).jsonObject

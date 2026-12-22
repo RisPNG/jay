@@ -240,13 +240,13 @@ class SocialBackendIntegrationTest {
                     label = "Timeout $timeout", enabled = true, vibrate = false, soundEnabled = false,
                     startDate = localTrigger.toLocalDate().toEpochDay(), repeatUnit = RepeatUnit.DAY,
                     endOccurrences = 1, snoozeEnabled = false, timeoutMinutes = timeout,
-                    missedRestartEnabled = true, missedRestartMinutes = restart
+                    autoSnoozeEnabled = true, autoSnoozeLimit = 0, autoSnoozeMinutes = restart
                 ))
                 repository.synchronize()
                 val local = requireNotNull(app.container.alarmRepository.getAlarmById(localId))
                 assertEquals(timeout, local.timeoutMinutes)
-                assertEquals(restart, local.missedRestartMinutes)
-                assertTrue(local.missedRestartEnabled)
+                assertEquals(restart, local.autoSnoozeMinutes)
+                assertTrue(local.autoSnoozeEnabled)
                 assertTrue(!local.snoozeEnabled)
                 val link = requireNotNull(SocialDatabase.getDatabase(app).socialDao().getAlarmLinkByLocalId(localId))
                 alarmIds += link.remoteAlarmId

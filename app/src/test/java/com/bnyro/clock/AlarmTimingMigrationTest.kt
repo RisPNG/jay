@@ -48,7 +48,7 @@ class AlarmTimingMigrationTest {
                 val alarm = Alarm(
                     time = 25_200_000L, label = "Wake up", enabled = true, days = listOf(1, 2, 3, 4, 5),
                     snoozedUntil = System.currentTimeMillis() + 420_000L, timeoutMinutes = 3,
-                    missedRestartEnabled = true, missedRestartMinutes = 7
+                    autoSnoozeEnabled = true, autoSnoozeLimit = 0, autoSnoozeMinutes = 7
                 )
                 alarm.id = original.alarmsDao().insert(alarm)
                 val sqlite = original.openHelper.writableDatabase
@@ -70,7 +70,7 @@ class AlarmTimingMigrationTest {
                 upgraded = Room.databaseBuilder(context, AppDatabase::class.java, name).addMigrations(migration).build()
 
                 assertEquals(
-                    alarm.copy(timeoutMinutes = globalTimeout ?: 10, missedRestartEnabled = false, missedRestartMinutes = 10),
+                    alarm.copy(timeoutMinutes = globalTimeout ?: 10, autoSnoozeEnabled = false, autoSnoozeMinutes = 10, autoSnoozeLimit = 3),
                     upgraded.alarmsDao().findById(alarm.id)
                 )
                 val newId = upgraded.alarmsDao().insert(Alarm(time = 28_800_000L))

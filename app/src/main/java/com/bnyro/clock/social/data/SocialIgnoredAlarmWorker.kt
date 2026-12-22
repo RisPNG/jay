@@ -35,17 +35,17 @@ class SocialIgnoredAlarmWorker(context: Context, parameters: WorkerParameters) :
             ?: return Result.success()
         (applicationContext as App).container.socialRepository.recordActivity(
             alarmId,
-            if (alarm.missedRestartEnabled) AlarmActivityKind.SNOOZED else AlarmActivityKind.IGNORED,
+            if (alarm.autoSnoozeEnabled) AlarmActivityKind.SNOOZED else AlarmActivityKind.IGNORED,
             inputData.getString(EVENT_ID) ?: return Result.failure(),
             Instant.ofEpochMilli(deadlineAt).toString(),
             occurrenceId,
-            if (alarm.missedRestartEnabled) "timed_out" else "no_response",
-            if (alarm.missedRestartEnabled) {
-                Instant.ofEpochMilli(deadlineAt + alarm.missedRestartMinutes * 60_000L).toString()
+            if (alarm.autoSnoozeEnabled) "timed_out" else "no_response",
+            if (alarm.autoSnoozeEnabled) {
+                Instant.ofEpochMilli(deadlineAt + alarm.autoSnoozeMinutes * 60_000L).toString()
             } else null
         )
         if (
-            !alarm.missedRestartEnabled && alarm.enabled && !alarm.isOneTime &&
+            !alarm.autoSnoozeEnabled && alarm.enabled && !alarm.isOneTime &&
             Preferences.instance.getLong("${SocialPreferences.alarmDeadlinePrefix}$alarmId", -1L) == deadlineAt
         ) {
             AlarmHelper.getAlarmTime(alarm)?.let { triggerAt ->

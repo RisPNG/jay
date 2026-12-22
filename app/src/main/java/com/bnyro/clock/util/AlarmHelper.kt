@@ -399,8 +399,7 @@ object AlarmHelper {
         context: Context,
         oldAlarm: Alarm,
         ringTime: Long,
-        snoozeMinutes: Int,
-        autoSnoozeCount: Int = 0
+        snoozeMinutes: Int
     ): Long? {
         val repository = (context.applicationContext as App).container.alarmRepository
         val alarm = runBlocking { repository.getAlarmById(oldAlarm.id) } ?: return null
@@ -420,7 +419,7 @@ object AlarmHelper {
             calendar.set(Calendar.MILLISECOND, 0)
         }
         alarm.snoozeCount += 1
-        alarm.autoSnoozeCount = autoSnoozeCount
+        alarm.autoSnoozeCount = 0
         return snooze(context, alarm, calendar.timeInMillis)
     }
 

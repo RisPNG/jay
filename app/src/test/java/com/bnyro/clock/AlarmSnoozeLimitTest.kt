@@ -274,7 +274,7 @@ class AlarmSnoozeLimitTest {
     }
 
     @Test
-    fun automaticMissedRestartsPreserveTheManualSnoozeBudgetEvenWhenItIsSpent() = runBlocking {
+    fun missedSnoozesPreserveTheManualSnoozeBudgetEvenWhenItIsSpent() = runBlocking {
         assertTrue(SystemClock.setCurrentTimeMillis(ringTime))
         val initialElapsedRealtime = SystemClock.elapsedRealtime()
         for (count in listOf(0, 1)) {
@@ -282,8 +282,9 @@ class AlarmSnoozeLimitTest {
             alarm.snoozeCount = count
             alarm.snoozedUntil = null
             alarm.timeoutMinutes = 1
-            alarm.missedRestartEnabled = true
-            alarm.missedRestartMinutes = 7
+            alarm.autoSnoozeEnabled = true
+            alarm.autoSnoozeLimit = 0
+            alarm.autoSnoozeMinutes = 7
             context.container.alarmRepository.updateAlarm(alarm)
             val triggerTime = ringTime + SystemClock.elapsedRealtime() - initialElapsedRealtime
             val controller = Robolectric.buildService(AlarmService::class.java).create()
@@ -307,6 +308,34 @@ class AlarmSnoozeLimitTest {
     }
 
     @Test
+    fun missedSnoozesStopAtTheirLimit() = runBlocking {
+        assertTrue(SystemClock.setCurrentTimeMillis(ringTime))
+        alarm.timeoutMinutes = 1
+        alarm.autoSnoozeEnabled = true
+        alarm.autoSnoozeLimit = 2
+        val initialElapsedRealtime = SystemClock.elapsedRealtime()
+        for (count in listOf(1, 2)) {
+            alarm.snoozedUntil = null
+            alarm.autoSnoozeCount = count
+            context.container.alarmRepository.updateAlarm(alarm)
+            val controller = Robolectric.buildService(AlarmService::class.java).create()
+            try {
+                controller.get().onStartCommand(Intent(context, AlarmService::class.java)
+                    .putExtra(AlarmHelper.EXTRA_ID, alarm.id)
+                    .putExtra(AlarmHelper.EXTRA_TRIGGER_TIME, ringTime + SystemClock.elapsedRealtime() - initialElapsedRealtime), 0, 1)
+
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(61))
+
+                val timedOut = requireNotNull(context.container.alarmRepository.getAlarmById(alarm.id))
+                assertEquals(2, timedOut.autoSnoozeCount)
+                assertEquals(count < 2, timedOut.snoozedUntil != null)
+            } finally {
+                controller.destroy()
+            }
+        }
+    }
+
+    @Test
     fun version18AlarmsKeepTheirPendingSnoozeAndUpgradeToAnUnlimitedBudget() = runBlocking {
         val name = "alarm-snooze-limit-migration"
         val original = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
@@ -314,7 +343,7 @@ class AlarmSnoozeLimitTest {
         try {
             val pending = alarm.copy(
                 id = 0, snoozedUntil = ringTime + 5 * 60_000L,
-                timeoutMinutes = 23, missedRestartEnabled = true, missedRestartMinutes = 7
+                timeoutMinutes = 23, autoSnoozeEnabled = true, autoSnoozeLimit = 0, autoSnoozeMinutes = 7
             )
             pending.id = original.alarmsDao().insert(pending)
             val sqlite = original.openHelper.writableDatabase
@@ -330,7 +359,9 @@ class AlarmSnoozeLimitTest {
                     while (rows.moveToNext()) add("`${rows.getString(rows.getColumnIndexOrThrow("name"))}`")
                 }.joinToString(", ")
             }
-            sqlite.execSQL("INSERT INTO alarms ($columns) SELECT $columns FROM alarms_before_snooze_limit")
+            val values = columns.replace("`missedRestartEnabled`", "`autoSnoozeEnabled`")
+                .replace("`missedRestartMinutes`", "`autoSnoozeMinutes`")
+            sqlite.execSQL("INSERT INTO alarms ($columns) SELECT $values FROM alarms_before_snooze_limit")
             sqlite.execSQL("DROP TABLE alarms_before_snooze_limit")
             sqlite.version = 18
             original.close()

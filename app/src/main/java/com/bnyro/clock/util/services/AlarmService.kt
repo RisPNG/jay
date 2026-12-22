@@ -190,7 +190,7 @@ class AlarmService : Service() {
                 stopSelf()
                 return START_NOT_STICKY
             }
-            if (activeDeadline > 0L && alarm.missedRestartEnabled) {
+            if (activeDeadline > 0L && alarm.autoSnoozeEnabled) {
                 triggerTime = activeDeadline - timeoutMillis
                 originalDeadlineAt = activeDeadline
             } else {
@@ -201,10 +201,15 @@ class AlarmService : Service() {
             }
         }
         val now = System.currentTimeMillis()
-        if (alarm.missedRestartEnabled && now >= originalDeadlineAt) {
-            val restartDelayMillis = alarm.missedRestartMinutes * 60_000L
+        if (alarm.autoSnoozeEnabled && now >= originalDeadlineAt) {
+            val restartDelayMillis = alarm.autoSnoozeMinutes * 60_000L
             val cycleMillis = timeoutMillis + restartDelayMillis
-            triggerTime += ((now - triggerTime) / cycleMillis) * cycleMillis
+            val skippedCycles = ((now - triggerTime) / cycleMillis).toInt()
+            triggerTime += skippedCycles * cycleMillis
+            if (alarm.autoSnoozeLimit > 0) {
+                alarm.autoSnoozeCount = (alarm.autoSnoozeCount + skippedCycles).coerceAtMost(alarm.autoSnoozeLimit)
+                runBlocking { (application as App).container.alarmRepository.updateAlarm(alarm) }
+            }
             val phaseDeadline = triggerTime + timeoutMillis
             val shared = Preferences.instance.contains("${SocialPreferences.alarmOccurrencePrefix}${alarm.id}")
             val lastSnoozedAt = if (now < phaseDeadline) triggerTime - restartDelayMillis else phaseDeadline
@@ -223,8 +228,12 @@ class AlarmService : Service() {
                     putLong(deadlineKey, phaseDeadline)
                 }
             }
-            if (now >= phaseDeadline) {
-                val nextRing = AlarmHelper.snooze(this, alarm, snoozedUntil = triggerTime + cycleMillis)
+            if (now >= phaseDeadline && alarm.shouldAutoSnooze) {
+                val nextRing = AlarmHelper.snooze(
+                    this,
+                    alarm.copy(autoSnoozeCount = alarm.autoSnoozeCount + 1),
+                    snoozedUntil = triggerTime + cycleMillis
+                )
                 if (shared) {
                     SocialIgnoredAlarmWorker.schedule(this, alarm, nextRing, scheduledOccurrenceId, snoozedAtMillis = lastSnoozedAt)
                 }
@@ -260,24 +269,15 @@ class AlarmService : Service() {
         val latestAlarm = runBlocking {
             (application as App).container.alarmRepository.getAlarmById(alarm.id)
         }
-        if (latestAlarm?.missedRestartEnabled == true) {
+        if (latestAlarm?.shouldAutoSnooze == true) {
             val snoozedUntil = AlarmHelper.snooze(
                 this,
-                latestAlarm,
-                snoozedUntil = deadlineAt + latestAlarm.missedRestartMinutes * 60_000L
+                latestAlarm.copy(autoSnoozeCount = latestAlarm.autoSnoozeCount + 1),
+                snoozedUntil = deadlineAt + latestAlarm.autoSnoozeMinutes * 60_000L
             )
             SocialAlarmEvents.snooze(
                 this, latestAlarm, snoozedUntil, ring.occurrenceId,
                 reason = "timed_out", occurredAtMillis = deadlineAt
-            )
-        } else if (latestAlarm?.shouldAutoSnooze == true) {
-            AlarmHelper.snooze(
-                this,
-                latestAlarm,
-                // count from now, not from when the alarm started ringing
-                System.currentTimeMillis(),
-                latestAlarm.snoozeMinutes,
-                latestAlarm.autoSnoozeCount + 1
             )
         } else {
             if (Permission.NotificationPermission.hasPermission(this)) {

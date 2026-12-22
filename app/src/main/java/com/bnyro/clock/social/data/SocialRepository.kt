@@ -332,8 +332,9 @@ class SocialRepository(
                         snoozeMinutes = remote.snoozeMinutes,
                         snoozeLimit = remote.snoozeLimit,
                         timeoutMinutes = remote.timeoutMinutes,
-                        missedRestartEnabled = remote.missedRestartEnabled,
-                        missedRestartMinutes = remote.missedRestartMinutes,
+                        autoSnoozeEnabled = remote.missedRestartEnabled,
+                        autoSnoozeMinutes = remote.missedRestartMinutes,
+                        autoSnoozeLimit = 0,
                         soundEnabled = soundMode != SharedSoundMode.OFF,
                         soundName = remote.soundTitle,
                         soundUri = soundUri,
@@ -389,8 +390,9 @@ class SocialRepository(
                             snoozeMinutes = remote.snoozeMinutes,
                             snoozeLimit = remote.snoozeLimit,
                             timeoutMinutes = remote.timeoutMinutes,
-                            missedRestartEnabled = remote.missedRestartEnabled,
-                            missedRestartMinutes = remote.missedRestartMinutes,
+                            autoSnoozeEnabled = remote.missedRestartEnabled,
+                            autoSnoozeMinutes = remote.missedRestartMinutes,
+                            autoSnoozeLimit = 0,
                             soundEnabled = soundMode != SharedSoundMode.OFF,
                             soundName = remote.soundTitle,
                             soundUri = soundUri,
@@ -417,14 +419,15 @@ class SocialRepository(
                 alarmRepository.getAlarmById(link.localAlarmId)?.let { local ->
                     val timingChanged = local.timeoutMinutes != remote.timeoutMinutes ||
                         local.snoozeLimit != remote.snoozeLimit ||
-                        local.missedRestartEnabled != remote.missedRestartEnabled ||
-                        local.missedRestartMinutes != remote.missedRestartMinutes
+                        local.autoSnoozeEnabled != remote.missedRestartEnabled ||
+                        local.autoSnoozeMinutes != remote.missedRestartMinutes ||
+                        local.autoSnoozeLimit != 0
                     if (local.soundUri != soundUri || local.labelColor != remote.labelColor || timingChanged) {
                         val alarm = local.copy(
                             soundUri = soundUri, labelColor = remote.labelColor,
                             snoozeLimit = remote.snoozeLimit,
-                            timeoutMinutes = remote.timeoutMinutes, missedRestartEnabled = remote.missedRestartEnabled,
-                            missedRestartMinutes = remote.missedRestartMinutes
+                            timeoutMinutes = remote.timeoutMinutes, autoSnoozeEnabled = remote.missedRestartEnabled,
+                            autoSnoozeMinutes = remote.missedRestartMinutes, autoSnoozeLimit = 0
                         )
                         alarmRepository.updateAlarm(alarm)
                         if (timingChanged) {
@@ -887,7 +890,7 @@ class SocialRepository(
             repeatDuration = alarm.repeatDuration, repeatDurationUnit = alarm.repeatDurationUnit.name,
             endDate = alarm.endDate?.let { LocalDate.ofEpochDay(it).toString() }, endOccurrences = alarm.endOccurrences,
             advanced = alarm.advanced, snoozeEnabled = alarm.snoozeEnabled, snoozeMinutes = alarm.snoozeMinutes, snoozeLimit = alarm.snoozeLimit,
-            timeoutMinutes = alarm.timeoutMinutes, missedRestartEnabled = alarm.missedRestartEnabled, missedRestartMinutes = alarm.missedRestartMinutes,
+            timeoutMinutes = alarm.timeoutMinutes, missedRestartEnabled = alarm.autoSnoozeEnabled, missedRestartMinutes = alarm.autoSnoozeMinutes,
             vibrationPattern = alarm.vibrationPattern, vibrationPatternName = alarm.vibrationPatternName,
             sound = SharedSoundSelection(soundMode.name.lowercase(), soundId, alarm.soundName ?: "Shared sound"),
             membershipId = group.membershipId, id = alarmId
@@ -931,7 +934,7 @@ class SocialRepository(
                 repeatDuration = alarm.repeatDuration, repeatDurationUnit = alarm.repeatDurationUnit.name,
                 endDate = alarm.endDate?.let { LocalDate.ofEpochDay(it).toString() }, endOccurrences = alarm.endOccurrences,
                 advanced = alarm.advanced, snoozeEnabled = alarm.snoozeEnabled, snoozeMinutes = alarm.snoozeMinutes, snoozeLimit = alarm.snoozeLimit,
-                timeoutMinutes = alarm.timeoutMinutes, missedRestartEnabled = alarm.missedRestartEnabled, missedRestartMinutes = alarm.missedRestartMinutes,
+                timeoutMinutes = alarm.timeoutMinutes, missedRestartEnabled = alarm.autoSnoozeEnabled, missedRestartMinutes = alarm.autoSnoozeMinutes,
                 vibrationPattern = alarm.vibrationPattern, vibrationPatternName = alarm.vibrationPatternName,
                 sound = SharedSoundSelection(soundMode.name.lowercase(), soundId, alarm.soundName ?: "Shared sound"),
                 membershipId = group.membershipId
