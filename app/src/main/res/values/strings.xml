@@ -432,4 +432,9 @@
     <string name="language">Language</string>
     <string name="select_language">Select language</string>
     <string name="system_default">System default</string>
+    <string name="auto_snooze">Snooze if missed</string>
+    <plurals name="auto_snooze_limit">
+        <item quantity="one">Up to %d time</item>
+        <item quantity="other">Up to %d times</item>
+    </plurals>
 </resources>

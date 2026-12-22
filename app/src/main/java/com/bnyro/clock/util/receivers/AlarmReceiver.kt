@@ -70,6 +70,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         if (alarm.snoozedUntil == null && (deliveredOccurrenceId == null || deliveredOccurrenceId == triggerTime.toString())) {
             alarm.snoozeCount = 0
+            alarm.autoSnoozeCount = 0
         }
         alarm.snoozedUntil = null
 

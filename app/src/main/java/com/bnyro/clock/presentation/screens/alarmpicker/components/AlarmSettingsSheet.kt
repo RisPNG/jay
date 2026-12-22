@@ -63,6 +63,7 @@ import com.bnyro.clock.presentation.components.DialogButton
 import com.bnyro.clock.presentation.components.DialogButtonStyle
 import com.bnyro.clock.presentation.components.InfoButton
 import com.bnyro.clock.presentation.components.ScrollPickerDialog
+import com.bnyro.clock.presentation.components.SwitchItem
 import com.bnyro.clock.presentation.components.SwitchWithDivider
 import com.bnyro.clock.presentation.features.RingtonePickerDialog
 import com.bnyro.clock.presentation.features.VibrationPatternPickerDialog
@@ -158,6 +159,7 @@ fun AlarmPicker(
     val repetitionTimeZone = groups.firstOrNull {
         it.id == selectedGroupId && it.alarmTimeBasis == AlarmTimeBasis.GROUP_TIME_ZONE
     }?.alarmTimeZone?.let(ZoneId::of) ?: ZoneId.systemDefault()
+    var autoSnoozeEnabled by remember { mutableStateOf(currentAlarm.autoSnoozeEnabled) }
 
     val initialTime = remember { TimeHelper.millisToTime(currentAlarm.time) }
     var hours by remember { mutableIntStateOf(initialTime.hours) }
@@ -465,7 +467,31 @@ fun AlarmPicker(
                         isChecked = missedRestartEnabled,
                         icon = Icons.Rounded.Replay,
                         onClick = { showMissedRestartDialog = true },
-                        onChecked = { missedRestartEnabled = it }
+                        onChecked = {
+                            missedRestartEnabled = it
+                            if (it) autoSnoozeEnabled = false
+                        }
+                    )
+                }
+                if (snoozeEnabled && selectedGroupId == null) {
+                    SwitchWithDivider(
+                        title = stringResource(R.string.auto_snooze),
+                        enabled = canSave,
+                        description = pluralStringResource(
+                            id = R.plurals.auto_snooze_limit,
+                            count = Alarm.MAX_AUTO_SNOOZES,
+                            Alarm.MAX_AUTO_SNOOZES
+                        ),
+                        isChecked = autoSnoozeEnabled,
+                        icon = Icons.Rounded.Snooze,
+                        onClick = {
+                            autoSnoozeEnabled = !autoSnoozeEnabled
+                            if (autoSnoozeEnabled) missedRestartEnabled = false
+                        },
+                        onChecked = {
+                            autoSnoozeEnabled = it
+                            if (it) missedRestartEnabled = false
+                        }
                     )
                 }
             }
@@ -513,6 +539,7 @@ fun AlarmPicker(
                         missedRestartEnabled = timingEditable && missedRestartEnabled,
                         missedRestartMinutes = missedRestartMinutes,
                         soundEnabled = soundEnabled,
+                        autoSnoozeEnabled = selectedGroupId == null && autoSnoozeEnabled,
                         vibrationPattern = vibrationPattern,
                         vibrationPatternName = vibrationPatternName,
                         startDate = startDate,

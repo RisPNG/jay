@@ -256,13 +256,28 @@ class AlarmService : Service() {
         if (ringingAlarms[ring.alarm.id] !== ring) return
         val alarm = ring.alarm
         val deadlineAt = ring.deadlineAt
-        if (alarm.missedRestartEnabled) {
+        // the alarm may have been edited or deleted while it was ringing
+        val latestAlarm = runBlocking {
+            (application as App).container.alarmRepository.getAlarmById(alarm.id)
+        }
+        if (latestAlarm?.missedRestartEnabled == true) {
             val snoozedUntil = AlarmHelper.snooze(
-                this, alarm, snoozedUntil = deadlineAt + alarm.missedRestartMinutes * 60_000L
+                this,
+                latestAlarm,
+                snoozedUntil = deadlineAt + latestAlarm.missedRestartMinutes * 60_000L
             )
             SocialAlarmEvents.snooze(
-                this, alarm, snoozedUntil, ring.occurrenceId,
+                this, latestAlarm, snoozedUntil, ring.occurrenceId,
                 reason = "timed_out", occurredAtMillis = deadlineAt
+            )
+        } else if (latestAlarm?.shouldAutoSnooze == true) {
+            AlarmHelper.snooze(
+                this,
+                latestAlarm,
+                // count from now, not from when the alarm started ringing
+                System.currentTimeMillis(),
+                latestAlarm.snoozeMinutes,
+                latestAlarm.autoSnoozeCount + 1
             )
         } else {
             if (Permission.NotificationPermission.hasPermission(this)) {
