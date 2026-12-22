@@ -123,6 +123,8 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("UPDATE alarms SET timeoutMinutes = ?", arrayOf(Preferences.instance.getInt("alarmTimeoutMinutes", 10)))
                 db.execSQL("ALTER TABLE alarms ADD COLUMN missedRestartEnabled INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE alarms ADD COLUMN missedRestartMinutes INTEGER NOT NULL DEFAULT 10")
+                db.execSQL("ALTER TABLE alarms ADD COLUMN autoSnoozeEnabled INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE alarms ADD COLUMN autoSnoozeCount INTEGER NOT NULL DEFAULT 0")
             }
         }
 
