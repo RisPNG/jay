@@ -37,7 +37,7 @@ class ClockBackupUseCase(private val context: Context) {
                 }
             }
         return ClockBackup(
-            alarms = container.alarmRepository.getAlarms().map { it.copy(id = 0, snoozedUntil = null) },
+            alarms = container.alarmRepository.getAlarms().map { it.copy(id = 0, snoozedUntil = null, autoSnoozeCount = 0) },
             timers = TimerSettings.getSavedTimers().map { it.copy(id = 0) },
             activeTimers = activeTimers,
             timeZones = container.timezoneRepository.getTimezones(),
@@ -63,8 +63,8 @@ class ClockBackupUseCase(private val context: Context) {
         val timers = (TimerSettings.getSavedTimers().map { it.copy(id = 0) } + backup.timers)
             .distinct()
         val addedAlarms = container.database.withTransaction {
-            val existingAlarms = container.alarmRepository.getAlarms().map { it.copy(id = 0, snoozedUntil = null) }.toSet()
-            val added = backup.alarms.map { it.copy(id = 0, snoozedUntil = null) }.distinct()
+            val existingAlarms = container.alarmRepository.getAlarms().map { it.copy(id = 0, snoozedUntil = null, autoSnoozeCount = 0) }.toSet()
+            val added = backup.alarms.map { it.copy(id = 0, snoozedUntil = null, autoSnoozeCount = 0) }.distinct()
                 .filter { it !in existingAlarms }.map { alarm ->
                     alarm.copy(id = container.alarmRepository.addAlarm(alarm))
                 }
