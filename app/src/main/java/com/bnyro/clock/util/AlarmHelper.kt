@@ -400,6 +400,9 @@ object AlarmHelper {
             snoozedUntil = calendar.timeInMillis,
             autoSnoozeCount = autoSnoozeCount
         )
+        runBlocking {
+            (context.applicationContext as App).container.alarmRepository.updateAlarm(alarm)
+        }
         enqueue(context, alarm)
         return calendar.timeInMillis
     }
