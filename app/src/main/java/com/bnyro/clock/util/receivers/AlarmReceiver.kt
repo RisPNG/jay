@@ -28,6 +28,7 @@ class AlarmReceiver : BroadcastReceiver() {
         } ?: return
 
         val now = System.currentTimeMillis()
+        val isSnoozed = alarm.snoozedUntil != null
         var triggerTime = intent.getLongExtra(AlarmHelper.EXTRA_TRIGGER_TIME, alarm.snoozedUntil ?: now)
         val activeOccurrenceId = Preferences.instance.getString("${SocialPreferences.alarmOccurrencePrefix}$id", null)
         var deliveredOccurrenceId: String? = null
@@ -86,6 +87,7 @@ class AlarmReceiver : BroadcastReceiver() {
         playAlarm.putExtra(AlarmHelper.EXTRA_ID, id)
         playAlarm.putExtra(AlarmHelper.EXTRA_TRIGGER_TIME, triggerTime)
         deliveredOccurrenceId?.let { playAlarm.putExtra(AlarmService.EXTRA_OCCURRENCE_ID, it) }
+        playAlarm.putExtra(AlarmService.EXTRA_SNOOZED, isSnoozed)
         ContextCompat.startForegroundService(context, playAlarm)
 
         AlarmHelper.enqueue(context, alarm)

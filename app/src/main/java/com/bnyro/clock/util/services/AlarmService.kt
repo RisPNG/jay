@@ -56,7 +56,12 @@ class AlarmService : Service() {
     private val ringingAlarms = linkedMapOf<Long, AlarmRing>()
     private val timeoutHandler = Handler(Looper.getMainLooper())
 
-    private inner class AlarmRing(val alarm: Alarm, val ringTime: Long, val occurrenceId: String) : RingingSession {
+    private inner class AlarmRing(
+        val alarm: Alarm,
+        val ringTime: Long,
+        val occurrenceId: String,
+        val snoozed: Boolean
+    ) : RingingSession {
         var alertScreenVisible = false
         var alertGeneration = 0L
         val notificationId = ALARM_NOTIFICATION_ID_OFFSET + alarm.id.toInt()
@@ -246,7 +251,9 @@ class AlarmService : Service() {
         val existing = ringingAlarms[id]
         if (existing?.ringTime == triggerTime && existing.occurrenceId == scheduledOccurrenceId) return START_STICKY
         existing?.let { endRinging(it, keepService = true) }
-        val ring = AlarmRing(alarm.copy(), triggerTime, scheduledOccurrenceId)
+        val ring = AlarmRing(
+            alarm.copy(), triggerTime, scheduledOccurrenceId, intent.getBooleanExtra(EXTRA_SNOOZED, false)
+        )
         ringingAlarms[id] = ring
         val foreground = ringingAlarms.values.firstOrNull { RingingCoordinator.selected === it } ?: ring
         startForeground(foreground.notificationId, createNotification(this, foreground))
@@ -336,6 +343,7 @@ class AlarmService : Service() {
             .putExtra(AlarmHelper.EXTRA_ID, ring.alarm.id)
             .putExtra(EXTRA_OCCURRENCE_ID, ring.occurrenceId)
             .putExtra(AlarmHelper.EXTRA_TRIGGER_TIME, ring.ringTime)
+            .putExtra(EXTRA_SNOOZED, ring.snoozed)
             .putExtra(RingingActivity.ALERT_GENERATION_EXTRA_KEY, ring.alertGeneration)
 
     private fun closeAlert(ring: AlarmRing) {
@@ -437,6 +445,7 @@ class AlarmService : Service() {
                     )
                 } ?: context.getString(R.string.ringing_alarm, formattedTime)
             )
+            if (ring.snoozed) setSubText(context.getString(R.string.snoozed))
             setAutoCancel(true)
             setColorized(true)
             setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -478,6 +487,7 @@ class AlarmService : Service() {
     companion object {
         const val ALARM_INTENT_ACTION = "com.bnyro.clock.ALARM_ACTION"
         const val ACTION_EXTRA_KEY = "action"
+        const val EXTRA_SNOOZED = "snoozed"
         const val DISMISS_ACTION = "DISMISS"
         const val SNOOZE_ACTION = "SNOOZE"
         const val ALERT_SHOWN_ACTION = "ALERT_SHOWN"

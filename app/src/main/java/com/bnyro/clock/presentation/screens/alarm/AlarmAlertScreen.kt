@@ -49,7 +49,8 @@ fun AlarmAlertScreen(
     groupName: String? = null,
     snoozeEnabled: Boolean,
     snoozeTime: Int,
-    ringingSince: Long
+    ringingSince: Long,
+    snoozedAlarmTime: Long? = null
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -65,7 +66,12 @@ fun AlarmAlertScreen(
         title = {
             RingingTitle(
                 label = label,
-                ringingTime = TimeHelper.formatTime(context, Instant.ofEpochMilli(ringingSince).atZone(ZoneId.systemDefault()))
+                ringingTime = snoozedAlarmTime?.let {
+                    stringResource(
+                        R.string.snoozed_alarm_set_for,
+                        TimeHelper.millisToFormatted(context, it)
+                    )
+                } ?: TimeHelper.formatTime(context, Instant.ofEpochMilli(ringingSince).atZone(ZoneId.systemDefault()))
             )
         },
         controls = {
