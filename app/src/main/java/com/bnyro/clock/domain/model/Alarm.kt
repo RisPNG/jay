@@ -12,7 +12,7 @@ import java.time.LocalDate
  * @property time The time of the day in milliseconds.
  * @property days The days of the week to ring the alarm on weekly repeats. Sunday-0, Monday-1 ,... ,Saturday-6
  * @property snoozeMinutes How long the snooze should last in minutes (default 10).
- * @property autoSnoozeEnabled Whether a missed alarm snoozes itself, if snoozing is enabled.
+ * @property autoSnoozeEnabled Whether a missed alarm snoozes itself.
  * @property autoSnoozeCount How often the ringing occurrence has snoozed itself in a row.
  * @property startDate The first day the alarm can ring, as an epoch day.
  * @property repeatInterval How many [repeatUnit]s lie between the starts of two repetitions.
