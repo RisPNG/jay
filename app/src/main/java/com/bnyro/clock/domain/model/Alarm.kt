@@ -12,6 +12,8 @@ import java.time.LocalDate
  * @property time The time of the day in milliseconds.
  * @property days The days of the week to ring the alarm on weekly repeats. Sunday-0, Monday-1 ,... ,Saturday-6
  * @property snoozeMinutes How long the snooze should last in minutes (default 10).
+ * @property autoSnoozeEnabled Whether a missed alarm snoozes itself, if snoozing is enabled.
+ * @property autoSnoozeCount How often the ringing occurrence has snoozed itself in a row.
  * @property startDate The first day the alarm can ring, as an epoch day.
  * @property startWithLaterOffset Whether the first ring uses the later offset when its local time occurs twice after a daylight saving transition.
  * @property repeatInterval How many [repeatUnit]s lie between the starts of two repetitions.
@@ -65,8 +67,9 @@ data class Alarm(
     @kotlinx.serialization.Transient
     val isRepeatEveryday: Boolean = days.size == 7
 
-
-
+    @Ignore
+    @kotlinx.serialization.Transient
+    val isOneTime: Boolean = endOccurrences == 1
 
     val shouldAutoSnooze: Boolean
         get() = snoozeEnabled && autoSnoozeEnabled && autoSnoozeCount < MAX_AUTO_SNOOZES
@@ -74,8 +77,4 @@ data class Alarm(
     companion object {
         const val MAX_AUTO_SNOOZES = 3
     }
-
-    @Ignore
-    @kotlinx.serialization.Transient
-    val isOneTime: Boolean = endOccurrences == 1
 }
