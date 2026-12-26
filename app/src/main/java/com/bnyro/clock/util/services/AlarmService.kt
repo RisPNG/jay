@@ -51,7 +51,8 @@ class AlarmService : Service() {
     private val timeoutHandler = Handler(Looper.getMainLooper())
     private var volumeRamp: VolumeRamp? = null
 
-    private inner class AlarmRing(val alarm: Alarm, val ringTime: Long) : RingingSession {
+    private inner class AlarmRing(val alarm: Alarm, val ringTime: Long, val snoozed: Boolean) :
+        RingingSession {
         var alertScreenVisible = false
         var alertGeneration = 0L
         val notificationId = ALARM_NOTIFICATION_ID_OFFSET + alarm.id.toInt()
@@ -170,7 +171,7 @@ class AlarmService : Service() {
         val existing = ringingAlarms[id]
         if (existing?.ringTime == triggerTime) return START_STICKY
         existing?.let { endRinging(it, keepService = true) }
-        val ring = AlarmRing(alarm.copy(), triggerTime)
+        val ring = AlarmRing(alarm.copy(), triggerTime, intent.getBooleanExtra(EXTRA_SNOOZED, false))
         ringingAlarms[id] = ring
         val foreground = ringingAlarms.values.firstOrNull { RingingCoordinator.selected === it } ?: ring
         startForeground(foreground.notificationId, createNotification(this, foreground))
@@ -248,6 +249,7 @@ class AlarmService : Service() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
             .putExtra(AlarmHelper.EXTRA_ID, ring.alarm.id)
             .putExtra(AlarmHelper.EXTRA_TRIGGER_TIME, ring.ringTime)
+            .putExtra(EXTRA_SNOOZED, ring.snoozed)
             .putExtra(RingingActivity.ALERT_GENERATION_EXTRA_KEY, ring.alertGeneration)
 
     private fun closeAlert(ring: AlarmRing) {
@@ -383,6 +385,7 @@ class AlarmService : Service() {
                     )
                 } ?: context.getString(R.string.ringing_alarm, formattedTime)
             )
+            if (ring.snoozed) setSubText(context.getString(R.string.snoozed))
             setAutoCancel(true)
             setColorized(true)
             setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -423,6 +426,7 @@ class AlarmService : Service() {
     companion object {
         const val ALARM_INTENT_ACTION = "com.bnyro.clock.ALARM_ACTION"
         const val ACTION_EXTRA_KEY = "action"
+        const val EXTRA_SNOOZED = "snoozed"
         const val DISMISS_ACTION = "DISMISS"
         const val SNOOZE_ACTION = "SNOOZE"
         const val ALERT_SHOWN_ACTION = "ALERT_SHOWN"
