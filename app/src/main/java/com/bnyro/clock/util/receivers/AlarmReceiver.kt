@@ -22,6 +22,7 @@ class AlarmReceiver : BroadcastReceiver() {
         } ?: return
 
         val triggerTime = intent.getLongExtra(AlarmHelper.EXTRA_TRIGGER_TIME, alarm.snoozedUntil ?: System.currentTimeMillis())
+        val isSnoozed = alarm.snoozedUntil != null
         if (alarm.snoozedUntil == null) {
             alarm.snoozeCount = 0
             alarm.autoSnoozeCount = 0
@@ -39,6 +40,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val playAlarm = Intent(context, AlarmService::class.java)
         playAlarm.putExtra(AlarmHelper.EXTRA_ID, id)
         playAlarm.putExtra(AlarmHelper.EXTRA_TRIGGER_TIME, triggerTime)
+        playAlarm.putExtra(AlarmService.EXTRA_SNOOZED, isSnoozed)
         ContextCompat.startForegroundService(context, playAlarm)
 
         AlarmHelper.enqueue(context, alarm)
