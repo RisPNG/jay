@@ -48,6 +48,7 @@ class AlarmService : Service() {
     private var mediaPlayer: MediaPlayer? = null
     private var currentAlarm: Alarm? = null
     private var currentRingTime: Long? = null
+    private var currentRingSnoozed = false
     private var alertScreenVisible = false
 
     private val timeoutHandler = Handler(Looper.getMainLooper())
@@ -139,6 +140,7 @@ class AlarmService : Service() {
             }
         }
         currentRingTime = triggerTime
+        currentRingSnoozed = intent?.getBooleanExtra(EXTRA_SNOOZED, false) ?: false
         val notification = createNotification(this, alarm)
         startForeground(notificationId, notification)
 
@@ -148,6 +150,7 @@ class AlarmService : Service() {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
             putExtra(AlarmHelper.EXTRA_ID, alarm.id)
             putExtra(AlarmHelper.EXTRA_TRIGGER_TIME, currentRingTime!!)
+            putExtra(EXTRA_SNOOZED, currentRingSnoozed)
         }
         startActivity(alarmActivityIntent)
         val deadlineAt = triggerTime + timeoutMillis
@@ -289,6 +292,7 @@ class AlarmService : Service() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
             .putExtra(AlarmHelper.EXTRA_ID, alarm.id)
             .putExtra(AlarmHelper.EXTRA_TRIGGER_TIME, currentRingTime!!)
+            .putExtra(EXTRA_SNOOZED, currentRingSnoozed)
 
         val pendingIntent = PendingIntent.getActivity(
             this@AlarmService,
@@ -341,6 +345,7 @@ class AlarmService : Service() {
                     )
                 } ?: context.getString(R.string.ringing_alarm, formattedTime)
             )
+            if (currentRingSnoozed) setSubText(context.getString(R.string.snoozed))
             setAutoCancel(true)
             setColorized(true)
             setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -379,6 +384,7 @@ class AlarmService : Service() {
     companion object {
         const val ALARM_INTENT_ACTION = "com.bnyro.clock.ALARM_ACTION"
         const val ACTION_EXTRA_KEY = "action"
+        const val EXTRA_SNOOZED = "snoozed"
         const val DISMISS_ACTION = "DISMISS"
         const val SNOOZE_ACTION = "SNOOZE"
         const val ALERT_SHOWN_ACTION = "ALERT_SHOWN"
