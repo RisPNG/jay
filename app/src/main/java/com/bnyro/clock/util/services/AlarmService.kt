@@ -252,7 +252,7 @@ class AlarmService : Service() {
         if (existing?.ringTime == triggerTime && existing.occurrenceId == scheduledOccurrenceId) return START_STICKY
         existing?.let { endRinging(it, keepService = true) }
         val ring = AlarmRing(
-            alarm.copy(), triggerTime, scheduledOccurrenceId, intent.getBooleanExtra(EXTRA_SNOOZED, false)
+            alarm.copy(), triggerTime, scheduledOccurrenceId, intent?.getBooleanExtra(EXTRA_SNOOZED, false) ?: false
         )
         ringingAlarms[id] = ring
         val foreground = ringingAlarms.values.firstOrNull { RingingCoordinator.selected === it } ?: ring
