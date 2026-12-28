@@ -40,7 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,10 +70,13 @@ fun OldAlarmAlertScreen(
     snoozeEnabled: Boolean,
     snoozeTime: Int,
     alarmTimeMillis: Long,
-    isSnoozed: Boolean
+    isSnoozed: Boolean,
+    ringingSince: Long
 ) {
     ClassicRingingAlert(painterResource(id = R.drawable.ic_alarm)) {
-        AlarmControls(label, alarmTimeMillis, isSnoozed, snoozeTime, snoozeEnabled, onSnooze, onDismiss)
+        AlarmControls(
+            label, alarmTimeMillis, isSnoozed, ringingSince, snoozeTime, snoozeEnabled, onSnooze, onDismiss
+        )
     }
 }
 
@@ -82,6 +85,7 @@ private fun AlarmControls(
     label: String?,
     alarmTimeMillis: Long,
     isSnoozed: Boolean,
+    ringingSince: Long,
     snoozeTime: Int,
     snoozeEnabled: Boolean,
     onSnooze: (minutes: Int) -> Unit,
@@ -132,7 +136,9 @@ private fun AlarmControls(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                var snoozeMins by remember { mutableIntStateOf(snoozeTime) }
+                var snoozeMins by rememberSaveable(ringingSince, snoozeTime) {
+                    mutableIntStateOf(snoozeTime)
+                }
                 FilledTonalIconButton(onClick = {
                     snoozeMins -= 1
                     if (snoozeMins <= 0) snoozeMins = 1
