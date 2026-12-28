@@ -40,7 +40,8 @@ class AlarmActivity : RingingActivity() {
                     snoozeEnabled = alarm.canSnooze,
                     snoozeTime = alarm.snoozeMinutes,
                     alarmTimeMillis = alarm.time,
-                    isSnoozed = isSnoozed
+                    isSnoozed = isSnoozed,
+                    ringingSince = ringingSince
                 )
             } else {
                 AlarmAlertScreen(
