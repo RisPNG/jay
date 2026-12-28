@@ -338,6 +338,7 @@
     <string name="shadow_strong">Strong</string>
     <string name="shadow_strong_description">High contrast</string>
     <string name="vertical_clock_widget">Vertical Clock Widget</string>
+    <string name="use_system_colors">Use system colors</string>
     <string name="analog_clock_widget">Analog Clock Widget</string>
     <string name="default_analog_widget">Default</string>
     <string name="system_analog_widget">System Default</string>
@@ -390,6 +391,7 @@
     <string name="backup_import_failed">Could not import backup</string>
     <string name="snoozed_alarm">Snoozed alarm</string>
     <string name="snoozed">Snoozed</string>
+    <string name="old_alarm_screen">Old dismiss screen</string>
     <string name="snoozed_alarm_set_for">Snoozed · set for %1$s</string>
     <string name="snoozed_named_alarm">Snoozed %1$s alarm</string>
     <string name="alarm_snoozed_for">In %1$s (snoozed)</string>
