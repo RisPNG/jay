@@ -177,7 +177,7 @@ fun RingingAlert(
 }
 
 @Composable
-private fun RingingGroup(groupName: String) {
+internal fun RingingGroup(groupName: String) {
     Surface(
         modifier = Modifier.widthIn(max = 280.dp),
         shape = CircleShape,

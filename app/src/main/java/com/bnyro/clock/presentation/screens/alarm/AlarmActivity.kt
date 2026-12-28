@@ -32,17 +32,33 @@ class AlarmActivity : RingingActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val useOldScreen =
+            Preferences.instance.getBoolean(Preferences.OldAlarmScreenKey, false)
         setContent {
-            AlarmAlertScreen(
-                onDismiss = this@AlarmActivity::dismiss,
-                onSnooze = this@AlarmActivity::snooze,
-                label = alarm.label,
-                groupName = groupName,
-                snoozeEnabled = alarm.canSnooze,
-                snoozeTime = alarm.snoozeMinutes,
-                ringingSince = ringingSince,
-                snoozedAlarmTime = alarm.time.takeIf { isSnoozed }
-            )
+            if (useOldScreen) {
+                OldAlarmAlertScreen(
+                    onDismiss = this@AlarmActivity::dismiss,
+                    onSnooze = this@AlarmActivity::snooze,
+                    label = alarm.label,
+                    groupName = groupName,
+                    snoozeEnabled = alarm.canSnooze,
+                    snoozeTime = alarm.snoozeMinutes,
+                    alarmTimeMillis = alarm.time,
+                    isSnoozed = isSnoozed,
+                    ringingSince = ringingSince
+                )
+            } else {
+                AlarmAlertScreen(
+                    onDismiss = this@AlarmActivity::dismiss,
+                    onSnooze = this@AlarmActivity::snooze,
+                    label = alarm.label,
+                    groupName = groupName,
+                    snoozeEnabled = alarm.canSnooze,
+                    snoozeTime = alarm.snoozeMinutes,
+                    ringingSince = ringingSince,
+                    snoozedAlarmTime = alarm.time.takeIf { isSnoozed }
+                )
+            }
         }
 
         handleIntent(intent)
