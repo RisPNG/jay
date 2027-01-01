@@ -33,17 +33,17 @@ Some Jay's social features have to be built on top of the clock core implementat
 
 The existing clock behaviour is the foundation for these connections. For example, a shared alarm uses Clock You's alarm scheduling too. Maintaining a second scheduler just for groups would mean fixing the same problems in two places, and the two could eventually behave differently.
 
-For changes that are useful to Clock You on its own, the starting point is a focused contribution branch from `main`, with the work submitted upstream. This includes alarms, clocks, timers, the stopwatch, settings, onboarding, notifications, and pickers. Social groups, shared alarms, membership, synchronisation, social notifications, entitlements, and the server are developed directly on `jay`.
+For changes that are useful to Clock You on its own, the starting point is a focused contribution branch from `main`, with the work submitted upstream. This includes alarms, clocks, timers, the stopwatch, settings, onboarding, notifications, and pickers. Social groups, shared alarms, membership, synchronization, social notifications, entitlements, and the server are developed directly on `jay`.
 
-The [architecture guide](docs/architecture.md) describes the social protocol, persistence and worker boundaries. [Server deployment](server/README.md#deployment) and [performance guidance](server/README.md#performance) cover operations and release acceptance.
+The [architecture guide](docs/architecture.md) describes the social protocol, persistence and worker boundaries. [Server deployment](docs/server.md#deployment) and [performance guidance](docs/server.md#performance) cover operations and release acceptance.
 
 ## Android editions
 
 The `full` and `lite` product flavors share the clock, social and audio implementation. `fullRelease` uses `com.rispng.jay`; `liteRelease` uses `com.rispng.jay.lite`. Both editions display Jay as the launcher name. `fullDebug` retains `com.rispng.jay.debug`. There is no Lite debug variant.
 
-On `jay`, build with `mise exec -- ./gradlew assembleFullDebug assembleFullRelease assembleLiteRelease bundleFullRelease bundleLiteRelease`. Run the JVM suite with `mise exec -- ./gradlew testFullDebugUnitTest testFullReleaseUnitTest testLiteReleaseUnitTest`. The release tests cover edition-specific access behaviour. Stable release automation publishes both editions' APKs and app bundles, plus the full debug APK. Prereleases publish all three APKs without app bundles.
+On `jay`, build with `./gradlew assembleFullDebug assembleFullRelease assembleLiteRelease bundleFullRelease bundleLiteRelease`. Run the JVM suite with `./gradlew testFullDebugUnitTest testFullReleaseUnitTest testLiteReleaseUnitTest`. The release tests cover edition-specific access behaviour. Stable release automation publishes both editions' APKs and app bundles, plus the full debug APK. Prereleases publish all three APKs without app bundles.
 
-Use the Java runtime pinned in `mise.toml` for these checks. Android 16 notification tests require Java 21, and the build workflows use the same mise configuration.
+Use the Java runtime in [mise.toml](mise.toml) for these checks. If the shell selects a system installation of Java, prefix the Gradle command with `mise exec --`. Android 16 notification tests require Java 21, and the build workflows use the same mise configuration.
 
 Firebase is initialized from Gradle properties. The editions share `jayFirebaseProjectId` and `jayFirebaseApiKey`; their Android application IDs use `jayFirebaseReleaseApplicationId`, `jayFirebaseLiteApplicationId` and `jayFirebaseDebugApplicationId`. Register each package in the Firebase project. Release automation reads the Lite ID from `FIREBASE_LITE_APPLICATION_ID`. Each production package has its own Play listing and must be included in the hosted app-link configuration with its Play signing certificate when verified links are enabled.
 
@@ -77,7 +77,7 @@ flowchart LR
 
 Each contribution branch delivers one complete change within one application area. Changes may span files within that area. Give each change one owning branch. When a contribution needs another pending change, record the prerequisite and submission order, then review the dependent PR against its intended base to make sure it introduces only its own work.
 
-Contribution branches and `main-canary` use Clock You's build, dependency, and CI configuration as it appears on `main`. Keep `mise.toml` and other Mise configuration, personal development scripts and editor settings, and other Jay-specific tooling on `jay`.
+Contribution branches and `main-canary` use Clock You's build, dependency, and CI configuration as it appears on `main`. Keep `mise.toml` and other mise configuration, personal development scripts and editor settings, and other Jay-specific tooling on `jay`.
 
 Contributions may edit tests already present on Clock You's `main` when the change requires it. Keep new test cases, test files, and fixtures on `jay`, including regression coverage for Clock You features. The same rule applies to `main-canary`.
 

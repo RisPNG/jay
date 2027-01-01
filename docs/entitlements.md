@@ -1,8 +1,8 @@
 # Shared sounds and Play access
 
-This document covers how shared sounds work in Jay, and it is mostly for relevant to Jay developers as a knowledge base. It is not a guide to setting up shared sounds.
+This guide explains how Jay decides who can upload shared sounds and how it verifies a Google Play purchase. If you're running your own server, see [Set up shared sounds](server.md#shared-sounds-on-your-own-server).
 
-Shared sounds need storage and delivery. On the default Jay's hosted service, The setting is `SHARED_SOUND_ACCESS`, with two choices:
+The server's `SHARED_SOUND_ACCESS` setting determines who can upload a sound.
 
 | Value | What it means |
 | --- | --- |
@@ -21,9 +21,9 @@ For playback, Android decodes each shared sound once and stores a lossless PCM/W
 
 ## How the app knows what is available
 
-The app gets the device's effective capabilities through authenticated synchronisation and `/v1/identity/capabilities`. It stores the result for that server and identity, so a grant from one server or profile cannot be reused by another.
+The app gets the device's effective capabilities through authenticated synchronization and `/v1/identity/capabilities`. It stores the result for that server and identity, so a grant from one server or profile cannot be reused by another.
 
-On an `everyone` server, shared-sound access has no expiry and the app skips Play verification. Lite, Debug and prerelease builds get their access through normal synchronisation too; this does not require a special APK.
+On an `everyone` server, shared-sound access has no expiry and the app skips Play verification. Lite, Debug and prerelease builds get their access through normal synchronization too; this does not require a special APK.
 
 On a `play` server, the full release installed through Google Play refreshes purchased access immediately and every 24 hours when a connection is available. A successful verification grants that installation access for 48 hours by default, controlled by `PLAY_ENTITLEMENT_LIFETIME_HOURS`. Lite, Debug and sideloaded installations do not request or send purchased access credentials. The API reports the requesting installation's effective access through `shared_sound_upload`.
 
@@ -46,7 +46,7 @@ The production app requests a Standard Play Integrity token with a request hash 
 - the request is no more than five minutes old and no more than one minute in the future;
 - the app recognition verdict is `PLAY_RECOGNIZED`;
 - the app licensing verdict is `LICENSED`;
-- the recognised package is `com.rispng.jay`.
+- the recognized package is `com.rispng.jay`.
 
 If those checks pass, the server grants access to that installation credential. Access comes from this server verification rather than a separate paid feature flag in the APK.
 

@@ -50,4 +50,4 @@ Keep signing stores and passwords in local secure configuration or GitHub Action
 
 ## Server releases
 
-The API release workflow deploys web and worker instances at one commit after CI, with migrations owned by the web pre-deploy phase. Follow [server deployment](../server/README.md#deployment) for configuration, readiness checks and recovery. Android and server builds must implement compatible API contracts.
+The API release workflow deploys web and worker instances at one commit after CI, with migrations owned by the web pre-deploy phase. Follow [server deployment](server.md#deployment) for configuration, readiness checks and recovery. Android and server builds must implement compatible API contracts.

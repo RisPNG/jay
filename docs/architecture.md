@@ -8,7 +8,7 @@ Django REST Framework serves JSON requests, Django ORM manages PostgreSQL state,
 
 Channels routes live streams before the Django HTTP handler. Each connection has a sender task and a bounded subscription; authentication uses a shared executor and releases its database connection before streaming. This keeps long-lived streams from retaining a synchronous request thread each. The stream boundary performs its own authentication, host, method and body checks. ASGI startup and shutdown own the PostgreSQL listener and its broker. There is no channel-layer service.
 
-JSON domain operations use synchronous Django transactions and its psycopg connection pool. One separate asynchronous PostgreSQL connection per web process listens for committed scope invalidations. Provider calls run outside domain transactions in the background worker. [Deployment](../server/README.md#deployment) describes service roles, connection budgets and release sequencing.
+JSON domain operations use synchronous Django transactions and its psycopg connection pool. One separate asynchronous PostgreSQL connection per web process listens for committed scope invalidations. Provider calls run outside domain transactions in the background worker. [Deployment](server.md#deployment) describes service roles, connection budgets and release sequencing.
 
 Android keeps authoritative social state, pending operations, synchronization cursors and staged pages in `SocialDatabase`. `SharedAlarmLink` maps shared resources to Clock You's alarm rows. Room supplies durable state and WorkManager supplies constrained background execution. A repository mutex serializes synchronization; unique work allows at most one follow-up behind a running pass. Network outages do not prevent already scheduled clock items from operating locally.
 
@@ -100,7 +100,7 @@ Completing an upload queues verification and returns immediately. The worker str
 
 Provider work has a 60-second lease renewed every ten seconds, bounded timeouts and exponential retry with jitter up to a 300-second delay. Failures lasting 24 hours retain a classified terminal error for operator attention. Provider delivery is at least once; activity IDs prevent duplicate effective client actions. Heartbeats track progress by work class. Shutdown stops new claims and allows short work to finish; expired leases can be recovered by another worker.
 
-[Deployment](../server/README.md#deployment) covers health checks and recovery. [Performance guidance](../server/README.md#performance) describes capacity measurement and device checks.
+[Deployment](server.md#deployment) covers health checks and recovery. [Performance guidance](server.md#performance) describes capacity measurement and device checks.
 
 ## Clock backups
 
