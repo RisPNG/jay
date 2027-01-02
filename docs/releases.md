@@ -8,6 +8,12 @@ Jay and Clock You keep separate version numbers in `gradle.properties`. Keep `ja
 
 Jay uses `com.rispng.jay`, Jay Lite uses `com.rispng.jay.lite`, and debug builds use `com.rispng.jay.debug`. These packages remain the same in stable releases and prereleases.
 
+## Check the licenses
+
+Inspect the full and Lite packages before publishing. In an APK, open `assets/licenses/`. In an app bundle, open `base/assets/licenses/`. Both should contain [LICENSE](../LICENSE), [THIRD-PARTY-NOTICES](../THIRD-PARTY-NOTICES), and [libFLAC.txt](../app/src/main/assets/licenses/libFLAC.txt). Keep the corresponding source available for the release.
+
+The server builds from its own directory. Keep its [GPL text](../server/LICENSE) in sync with the root license and its [notices](../server/THIRD-PARTY-NOTICES) with the bundled Scalar version. Both files go into the Python package and the container.
+
 ## Prereleases
 
 A push to `jay` whose head commit message begins with `dev release ` (case insensitive, including the trailing space) runs the prerelease job in `.github/workflows/prerelease.yml`. For example, `dev release test shared alarms` and `DEV RELEASE test shared alarms` both publish a prerelease. Other commit messages skip the prerelease job, and no other branch publishes a prerelease.

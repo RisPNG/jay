@@ -10,6 +10,11 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+abstract class LicenseAssets : Sync() {
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+}
+
 android {
     namespace = "com.bnyro.clock"
     compileSdk = 37
@@ -209,5 +214,16 @@ dependencies {
 androidComponents {
     beforeVariants(selector().withFlavor("edition" to "lite").withBuildType("debug")) {
         it.enable = false
+    }
+
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val licenses = tasks.register<LicenseAssets>("copy${name}LicenseAssets") {
+            from(rootProject.files("LICENSE", "THIRD-PARTY-NOTICES")) {
+                into("licenses")
+            }
+            into(outputDirectory)
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(licenses, LicenseAssets::outputDirectory)
     }
 }

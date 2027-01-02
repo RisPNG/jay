@@ -1,7 +1,7 @@
 FROM python:3.11.14-slim
 
 WORKDIR /app
-COPY pyproject.toml requirements.lock manage.py ./
+COPY pyproject.toml requirements.lock manage.py LICENSE THIRD-PARTY-NOTICES ./
 COPY jay_server ./jay_server
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock && pip install --no-cache-dir --no-deps .
 

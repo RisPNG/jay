@@ -152,4 +152,4 @@ Jay builds on [Clock You](https://github.com/you-apps/ClockYou) by [You Apps](ht
 
 Jay is free and open-source software under the [GNU General Public License v3.0](LICENSE).
 
-The Android app includes libFLAC for shared sounds. The [libFLAC license](app/src/main/assets/licenses/libFLAC.txt) is also included in the APK.
+Jay and Jay Lite include libFLAC for shared sounds. Their Android packages include the [libFLAC license](app/src/main/assets/licenses/libFLAC.txt), the GPL, and the [third-party notices](THIRD-PARTY-NOTICES). The [server notices](server/THIRD-PARTY-NOTICES) cover the Scalar API reference.
